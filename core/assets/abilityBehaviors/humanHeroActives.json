@@ -1,0 +1,589 @@
+{
+	"abilityList": [{
+		"ids": [{"id":"AHfs", "castId": "flamestrike"}],
+		"type": "NORMAL_POINTTARGET",
+		"overrideFields": {
+			"ignoreCastTime": {
+				"type": "rawBoolean",
+				"value": "true"
+			}
+		},
+		"reuseCallbacks": {
+			"notTakingDamage": {
+				"type": "not",
+				"condition": {
+					"type": "doesUnitHaveBuffMatchingCondition",
+					"unit": {
+						"type": "getEnumUnit"
+					},
+					"condition": {
+						"type": "and",
+						"conditions": [{
+								"type": "isIdEqual",
+								"id1": {
+									"type": "getBuffAlias",
+									"buff": {
+										"type": "getMatchingBuff"
+									}
+								},
+								"id2": {
+									"type": "getFirstBuffId"
+								}
+							},{
+								"type": "or",
+								"conditions": [{
+									"type": "f<",
+									"value1": {
+										"type": "getBuffDurationElapsed",
+										"buff": {
+											"type": "getMatchingBuff"
+										}
+									},
+									"value2": {
+										"type": "f-",
+										"value1": {
+											"type": "getStoredFloatByKey",
+											"key": {
+												"type": "rawString",
+												"value": "curDelay"
+											}
+										},
+										"value2": {
+											"type": "f*",
+											"value1": {
+												"type": "oneGameTick"
+											},
+											"value2": {
+												"type": "rawFloat",
+												"value": 2
+											}
+										}
+									}
+								},{
+									"type": "isUnitPaused",
+									"unit": {
+										"type": "getEnumUnit"
+									}
+								}]
+						}]
+					}
+				}
+			}
+		},
+		"reuseActions": {
+			"damageDest": [{
+				"type": "iterateDestructablesInRangeOfLocation",
+				"location": {
+					"type": "getTargetedLocation"
+				},
+				"range": {
+					"type": "getAbilityArea"
+				},
+				"iterationActions": [{
+					"type": "if",
+					"condition": {
+						"type": "isDestructableValidTarget",
+						"target": {
+							"type": "getEnumDestructable"
+						}
+					},
+					"thenActions": [{
+						"type": "damageDestructable",
+						"source": {
+							"type": "getCastingUnit"
+						},
+						"target": {
+							"type": "getEnumDestructable"
+						},
+						"damage": {
+							"type": "rawFloat",
+							"value": 512
+						}
+					}]
+				}]
+			}],
+			"damageUnits": [{
+					"type": "damageArea",
+					"source": {
+						"type": "getCastingUnit"
+					},
+					"target": {
+						"type": "getStoredLocationByKey",
+						"key": {
+							"type": "rawString",
+							"value": "targetLoc"
+						}
+					},
+					"validTarget": {
+						"type": "and",
+						"conditions": [{
+							"type": "isUnitValidTarget",
+							"target": {
+								"type": "getEnumUnit"
+							}
+						},{
+							"type": "reuseBoolean",
+							"name": {
+								"type": "rawString",
+								"value": "notTakingDamage"
+							}
+						}]
+					},
+					"damageType": {
+						"type": "getDamageTypeFromString",
+						"id": {
+							"type": "rawString",
+							"value": "FIRE"
+						}
+					},
+					"damage": {
+						"type": "getStoredFloatByKey",
+						"key": {
+							"type": "rawString",
+							"value": "curDamage"
+						}
+					},
+					"maxDamage": {
+						"type": "getAbilityDataAsFloat",
+						"dataField": "F"
+					},
+					"unitSpecificDamageMod": {
+						"type": "inlineConditionFloat",
+						"condition": {
+							"type": "isUnitBuilding",
+							"unit": {
+								"type": "getEnumUnit"
+							}
+						},
+						"pass": {
+							"type": "getAbilityDataAsFloat",
+							"dataField": "E"
+						},
+						"fail": {
+							"type": "rawFloat",
+							"value": 1
+						}
+					},
+					"radius": {
+						"type": "getAbilityArea"
+					},
+					"extraActions": [{
+							"type": "createTimedBuff",
+							"buffId": {
+								"type": "getFirstBuffId"
+							},
+							"positive": {
+								"type": "rawBoolean",
+								"value": "false"
+							},
+							"duration": {
+								"type": "f+",
+								"value1": {
+									"type": "getStoredFloatByKey",
+									"key": {
+										"type": "rawString",
+										"value": "curDelay"
+									}
+								},
+								"value2": {
+									"type": "oneGameTick"
+								}
+							}
+						},{
+							"type": "addBuff",
+							"target": {
+								"type": "getEnumUnit"
+							},
+							"buff": {
+								"type": "getLastCreatedBuff"
+							}
+					}]
+			}]
+		},
+		"onEndCasting": [{
+				"type": "beginChanneling"
+			},{
+				"type": "storeValueLocally",
+				"key": {
+					"type": "rawString",
+					"value": "targetLoc"
+				},
+				"valueToStore": {
+					"type": "getTargetedLocation"
+				}
+			},{
+				"type": "createTemporarySpellEffectAtLocation",
+				"location": {
+					"type": "getTargetedLocation"
+				},
+				"id": {
+					"type": "getAlias"
+				},
+				"effectType": "EFFECT"
+			}
+		],
+		"onChannelTick": [{
+			"type": "periodicExecute",
+			"periodicActions": [{
+					"type": "registerHarmfulArea",
+					"location": {
+						"type": "getStoredLocationByKey",
+						"key": {
+							"type": "rawString",
+							"value": "targetLoc"
+						}
+					},
+					"radius": {
+						"type": "getAbilityArea"
+					},
+					"delay": {
+						"type": "rawFloat",
+						"value": 0
+					},
+					"duration": {
+						"type": "getAbilityDuration"
+					}
+				},{
+					"type": "createTemporarySpellEffectAtLocation",
+					"location": {
+						"type": "getStoredLocationByKey",
+						"key": {
+							"type": "rawString",
+							"value": "targetLoc"
+						}
+					},
+					"id": {
+						"type": "getAlias"
+					},
+					"effectType": "SPECIAL"
+				},{
+					"type": "createGroupEffectAtLocation",
+					"location": {
+						"type": "getStoredLocationByKey",
+						"key": {
+							"type": "rawString",
+							"value": "targetLoc"
+						}
+					},
+					"radius": {
+						"type": "getAbilityArea"
+					},
+					"id": {
+						"type": "getFirstEffectId"
+					},
+					"effectType": "EFFECT"
+				},{
+					"type": "storeValueLocally",
+					"key": {
+						"type": "rawString",
+						"value": "_gEff"
+					},
+					"valueToStore": {
+						"type": "getLastCreatedFX"
+					}
+				},{
+					"type": "runReuseAction",
+					"name": {
+						"type": "rawString",
+						"value": "damageDest"
+					}
+				},{
+					"type": "storeValueLocally",
+					"key": {
+						"type": "rawString",
+						"value": "curDamage"
+					},
+					"valueToStore": {
+						"type": "getAbilityDataAsFloat",
+						"dataField": "A"
+					}
+				},{
+					"type": "storeValueLocally",
+					"key": {
+						"type": "rawString",
+						"value": "curDelay"
+					},
+					"valueToStore": {
+						"type": "getAbilityDataAsFloat",
+						"dataField": "B"
+					}
+				},{
+					"type": "createTimer",
+					"timeout": {
+						"type": "getAbilityDataAsFloat",
+						"dataField": "B"
+					},
+					"repeats": {
+						"type": "rawBoolean",
+						"value": "true"
+					},
+					"delay": {
+						"type": "rawFloat",
+						"value": 0
+					},
+					"exact": {
+						"type": "rawBoolean",
+						"value": "true"
+					},
+					"actions": [{
+						"type": "runReuseAction",
+						"name": {
+							"type": "rawString",
+							"value": "damageUnits"
+						}
+					}]
+				},{
+					"type": "storeValueLocally",
+					"key": {
+						"type": "rawString",
+						"value": "dmgTimer"
+					},
+					"valueToStore": {
+						"type": "getLastCreatedTimer"
+					}
+				},{
+					"type": "createTimer",
+					"timeout": {
+						"type": "getAbilityHeroDuration"
+					},
+					"actions": [{
+							"type": "updateTimerTimeout",
+							"timer": {
+								"type": "getStoredTimerByKey",
+								"key": {
+									"type": "rawString",
+									"value": "dmgTimer"
+								}
+							},
+							"timeout": {
+								"type": "getAbilityDataAsFloat",
+								"dataField": "D"
+							}
+						},{
+							"type": "storeValueLocally",
+							"key": {
+								"type": "rawString",
+								"value": "curDelay"
+							},
+							"valueToStore": {
+								"type": "getAbilityDataAsFloat",
+								"dataField": "D"
+							}
+						},{
+							"type": "storeValueLocally",
+							"key": {
+								"type": "rawString",
+								"value": "curDamage"
+							},
+							"valueToStore": {
+								"type": "getAbilityDataAsFloat",
+								"dataField": "C"
+							}
+					}]
+				},{
+					"type": "storeValueLocally",
+					"key": {
+						"type": "rawString",
+						"value": "subDmgTimer"
+					},
+					"valueToStore": {
+						"type": "getLastCreatedTimer"
+					}
+				},{
+					"type": "createTimer",
+					"timeout": {
+						"type": "getAbilityDuration"
+					},
+					"actions": [{
+							"type": "removeEffect",
+							"effect": {
+								"type": "getStoredFXByKey",
+								"key": {
+									"type": "rawString",
+									"value": "_gEff"
+								}
+							}
+						},{
+							"type": "killTimer",
+							"timer": {
+								"type": "getStoredTimerByKey",
+								"key": {
+									"type": "rawString",
+									"value": "subDmgTimer"
+								}
+							}
+						},{
+							"type": "killTimer",
+							"timer": {
+								"type": "getStoredTimerByKey",
+								"key": {
+									"type": "rawString",
+									"value": "dmgTimer"
+								}
+							}
+						},{
+							"type": "cleanUpCastInstance"
+					}]
+				},{
+					"type": "finishChanneling"
+			}],
+			"delaySeconds": {
+				"type": "getAbilityCastTime"
+			}
+		}]
+	},{
+		"ids": [{"id":"AHbn", "castId": "banish"}],
+		"type": "NORMAL_UNITTARGET",
+		"reuseActions": {
+			"setupBuffs": [{
+					"type": "createNonStackingStatBuff",
+					"buffType": {
+						"type": "getNonStackingStatBuffTypeFromString",
+						"id": {
+							"type": "rawString",
+							"value": "ATKSPD"
+						}
+					},
+					"stackingKey": {
+						"type": "rawString",
+						"value": "slow"
+					},
+					"value": {
+						"type": "negativeFloat",
+						"value": {
+							"type": "getAbilityDataAsFloat",
+							"dataField": "B"
+						}
+					}
+				},{
+					"type": "storeValueLocally",
+					"key": {
+						"type": "rawString",
+						"value": "asbuff"
+					},
+					"instanceValue": {
+						"type": "rawBoolean",
+						"value": "false"
+					},
+					"valueToStore": {
+						"type": "getLastCreatedNonStackingStatBuff"
+					}
+				},{
+					"type": "createNonStackingStatBuff",
+					"buffType": {
+						"type": "getNonStackingStatBuffTypeFromString",
+						"id": {
+							"type": "rawString",
+							"value": "MVSPDPCT"
+						}
+					},
+					"stackingKey": {
+						"type": "rawString",
+						"value": "slow"
+					},
+					"value": {
+						"type": "negativeFloat",
+						"value": {
+							"type": "getAbilityDataAsFloat",
+							"dataField": "A"
+						}
+					}
+				},{
+					"type": "storeValueLocally",
+					"key": {
+						"type": "rawString",
+						"value": "mvbuff"
+					},
+					"instanceValue": {
+						"type": "rawBoolean",
+						"value": "false"
+					},
+					"valueToStore": {
+						"type": "getLastCreatedNonStackingStatBuff"
+					}
+			}]
+		},
+		"onAddAbility": [{
+				"type": "createStateModBuff",
+				"buffType": "ETHEREAL"
+			},{
+				"type": "runReuseAction",
+				"name": {
+					"type": "rawString",
+					"value": "setupBuffs"
+				}
+		}],
+		"onEndCasting": [{
+			"type": "checkAbilityEffectReaction",
+			"target": {
+				"type": "getAbilityTargetedUnit"
+			},
+			"onHitActions": [{
+					"type": "createTemporarySpellEffectOnUnit",
+					"target": {
+						"type": "getCastingUnit"
+					},
+					"id": {
+						"type": "getAlias"
+					},
+					"effectType": "CASTER"
+				},{
+					"type": "createTimedBuff",
+					"buffId": {
+						"type": "getFirstBuffId"
+					},
+					"duration": {
+						"type": "getAbilityDuration",
+						"target": {
+							"type": "getAbilityTargetedUnit"
+						}
+					},
+					"positive": {
+						"type": "isUnitShareSpells",
+						"unit": {
+							"type": "getAbilityTargetedUnit"
+						}
+					},
+					"statBuffs": [{
+							"type": "getStoredNonStackingStatBuffByKey",
+							"instanceValue": {
+								"type": "rawBoolean",
+								"value": "false"
+							},
+							"key": {
+								"type": "rawString",
+								"value": "mvbuff"
+							}
+						},{
+							"type": "getStoredNonStackingStatBuffByKey",
+							"instanceValue": {
+								"type": "rawBoolean",
+								"value": "false"
+							},
+							"key": {
+								"type": "rawString",
+								"value": "asbuff"
+							}
+					}],
+					"stateMods": [{
+						"type": "getLastCreatedStateModBuff"
+					}]
+				},{
+					"type": "addBuff",
+					"target": {
+						"type": "getAbilityTargetedUnit"
+					},
+					"buff": {
+						"type": "getLastCreatedBuff"
+					}
+			}]
+		}],
+		"onLevelChange": [{
+			"type": "runReuseAction",
+			"name": {
+				"type": "rawString",
+				"value": "setupBuffs"
+			}
+		}]
+	}]
+}

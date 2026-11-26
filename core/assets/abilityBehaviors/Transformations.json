@@ -1,0 +1,2323 @@
+{
+	"abilityList": [{
+		"ids": [{"id":"Abrf", "castId": "bearform", "uncastId": "unbearform"},{"id":"Arav", "castId": "ravenform", "uncastId": "unravenform"}],
+		"type": "NORMAL_NOTARGET",
+		"displayFields": {
+			"toggleable": {
+				"type": "rawBoolean",
+				"value": "true"
+			},
+			"castToggleOff": {
+				"type": "rawBoolean",
+				"value": "true"
+			},
+			"instantCast": {
+				"type": "rawBoolean",
+				"value": "true"
+			},
+			"alternateUnitId": {
+				"type": "getAbilityUnitId"
+			},
+			"goldCost": {
+				"type": "i0IfFalse",
+				"bool": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 16
+						}
+					}
+				},
+				"value": {
+					"type": "iIf",
+					"condition": {
+						"type": "gameplayConstantIsRelativeUpgradeCosts"
+					},
+					"value1": {
+						"type": "i-",
+						"value1": {
+							"type": "getUnitTypeGoldCost",
+							"id": {
+								"type": "getNonCurrentTransformType",
+								"baseUnitId": {
+									"type": "getAbilityDataAsID",
+									"dataField": "A"
+								},
+								"alternateUnitId": {
+									"type": "getAbilityUnitId"
+								}
+							}
+						},
+						"value2": {
+						"type": "getUnitTypeGoldCost",
+							"id": {
+								"type": "getUnitType"
+							}
+						}
+					},
+					"value2": {
+						"type": "getUnitTypeGoldCost",
+						"id": {
+							"type": "getNonCurrentTransformType",
+							"baseUnitId": {
+								"type": "getAbilityDataAsID",
+								"dataField": "A"
+							},
+							"alternateUnitId": {
+								"type": "getAbilityUnitId"
+							}
+						}
+					}
+				}
+			},
+			"lumberCost": {
+				"type": "i0IfFalse",
+				"bool": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 16
+						}
+					}
+				},
+				"value": {
+					"type": "iIf",
+					"condition": {
+						"type": "gameplayConstantIsRelativeUpgradeCosts"
+					},
+					"value1": {
+						"type": "i-",
+						"value1": {
+							"type": "getUnitTypeLumberCost",
+							"id": {
+								"type": "getNonCurrentTransformType",
+								"baseUnitId": {
+									"type": "getAbilityDataAsID",
+									"dataField": "A"
+								},
+								"alternateUnitId": {
+									"type": "getAbilityUnitId"
+								}
+							}
+						},
+						"value2": {
+						"type": "getUnitTypeLumberCost",
+							"id": {
+								"type": "getUnitType"
+							}
+						}
+					},
+					"value2": {
+						"type": "getUnitTypeLumberCost",
+						"id": {
+							"type": "getNonCurrentTransformType",
+							"baseUnitId": {
+								"type": "getAbilityDataAsID",
+								"dataField": "A"
+							},
+							"alternateUnitId": {
+								"type": "getAbilityUnitId"
+							}
+						}
+					}
+				}
+			},
+			"foodCost": {
+				"type": "i0IfFalse",
+				"bool": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 16
+						}
+					}
+				},
+				"value": {
+					"type": "i-",
+					"value1": {
+					"type": "getUnitTypeFoodCost",
+						"id": {
+							"type": "getNonCurrentTransformType",
+							"baseUnitId": {
+								"type": "getAbilityDataAsID",
+								"dataField": "A"
+							},
+							"alternateUnitId": {
+								"type": "getAbilityUnitId"
+							}
+						}
+					},
+					"value2": {
+					"type": "getUnitTypeFoodCost",
+						"id": {
+							"type": "getUnitType"
+						}
+					}
+				}
+			}
+		},
+		"overrideFields": {
+			"onTooltipOverride": {
+				"type": "nullIfFalse",
+				"condition": {
+					"type": "bool",
+					"bool": {
+						"type": "i2b",
+						"value": {
+							"type": "i&",
+							"value1": {
+								"type": "getAbilityDataAsInteger",
+								"dataField": "B"
+							},
+							"value2": {
+								"type": "rawInteger",
+								"value": 16
+							}
+						}
+					}
+				},
+				"value": {
+					"type": "getAbilityDataAsID",
+					"dataField": "A"
+				}
+			},
+			"offTooltipOverride": {
+				"type": "nullIfFalse",
+				"condition": {
+					"type": "bool",
+					"bool": {
+						"type": "i2b",
+						"value": {
+							"type": "i&",
+							"value1": {
+								"type": "getAbilityDataAsInteger",
+								"dataField": "B"
+							},
+							"value2": {
+								"type": "rawInteger",
+								"value": 16
+							}
+						}
+					}
+				},
+				"value": {
+					"type": "getAbilityUnitId"
+				}
+			}
+		},
+		"reuseCallbacks": {
+			"defaultBuffId": {
+				"type": "null"
+			}
+		},
+		"reuseActions": {
+			"storeBaseType": [{
+				"type": "if",
+				"condition": {
+					"type": "isNull",
+					"value": {
+						"type": "getStoredIDByKey",
+						"key": {
+							"type": "rawString",
+							"value": "baseType"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						}
+					}
+				},
+				"thenActions": [{
+					"type": "if",
+					"condition": {
+						"type": "not",
+						"condition": {
+							"type": "or",
+							"conditions": [{
+									"type": "isUnitType",
+									"unit": {
+										"type": "getCastingUnit"
+									},
+									"unitType": {
+										"type": "getAbilityDataAsID",
+										"dataField": "A"
+									}
+								},{
+									"type": "isUnitType",
+									"unit": {
+										"type": "getCastingUnit"
+									},
+									"unitType": {
+										"type": "getAbilityUnitId"
+									}
+							}]
+						}
+					},
+					"thenActions": [{
+						"type": "storeValueLocally",
+						"key": {
+							"type": "rawString",
+							"value": "baseType"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						},
+						"valueToStore": {
+							"type": "getUnitType",
+							"unit": {
+								"type": "getCastingUnit"
+							}
+						}
+					}],
+					"elseActions": [{
+						"type": "storeValueLocally",
+						"key": {
+							"type": "rawString",
+							"value": "baseType"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						},
+						"valueToStore": {
+							"type": "getAbilityDataAsID",
+							"dataField": "A"
+						}
+					}]
+				}]
+			}],
+			"clearBaseType": [{
+				"type": "storeValueLocally",
+				"key": {
+					"type": "rawString",
+					"value": "baseType"
+				},
+				"instanceValue": {
+					"type": "rawBoolean",
+					"value": "false"
+				},
+				"valueToStore": {
+					"type": "null"
+				}
+			}]
+		},
+		"extraCastConditions": [{
+			"type": "setCantUseReasonOnFailure",
+			"condition": {
+				"type": "isLocationPathableForUnitType",
+				"location": {
+					"type": "getUnitLocation",
+					"unit": {
+						"type": "getCastingUnit"
+					}
+				},
+				"unitType": {
+					"type": "getNonCurrentTransformType",
+					"baseUnitId": {
+						"type": "inlineConditionID",
+						"condition": {
+							"type": "isNull",
+							"value": {
+								"type": "getStoredIDByKey",
+								"key": {
+									"type": "rawString",
+									"value": "baseType"
+								},
+								"instanceValue": {
+									"type": "rawBoolean",
+									"value": "false"
+								}
+							}
+						},
+						"pass": {
+							"type": "getAbilityDataAsID",
+							"dataField": "A"
+						},
+						"fail": {
+							"type": "getStoredIDByKey",
+							"key": {
+								"type": "rawString",
+								"value": "baseType"
+							},
+							"instanceValue": {
+								"type": "rawBoolean",
+								"value": "false"
+							}
+						}
+					},
+					"alternateUnitId": {
+						"type": "getAbilityUnitId"
+					}
+				}
+			},
+			"reason": "UNABLE_TO_LAND_THERE"
+		}],
+		"onAddDisabledAbility": [{
+				"type": "runReuseAction",
+				"name": {
+					"type": "rawString",
+					"value": "setup"
+				}
+			},{
+				"type": "if",
+				"condition": {
+					"type": "isToggleAbilityActive"
+				},
+				"thenActions": [{
+						"type": "runReuseAction",
+						"name": {
+							"type": "rawString",
+							"value": "storeBaseType"
+						}
+					},{
+						"type": "transformedUnitAbilityAdd",
+						"unit": {
+							"type": "getCastingUnit"
+						},
+						"baseUnitId": {
+							"type": "getAbilityDataAsID",
+							"dataField": "A"
+						},
+						"alternateUnitId": {
+							"type": "getAbilityUnitId"
+						},
+						"immediateLanding": {
+							"type": "i2b",
+							"value": {
+								"type": "i&",
+								"value1": {
+									"type": "getAbilityDataAsInteger",
+									"dataField": "B"
+								},
+								"value2": {
+									"type": "rawInteger",
+									"value": 2
+								}
+							}
+						},
+						"immediateTakeOff": {
+							"type": "i2b",
+							"value": {
+								"type": "i&",
+								"value1": {
+									"type": "getAbilityDataAsInteger",
+									"dataField": "B"
+								},
+								"value2": {
+									"type": "rawInteger",
+									"value": 4
+								}
+							}
+						},
+						"permanent": {
+							"type": "i2b",
+							"value": {
+								"type": "i&",
+								"value1": {
+									"type": "getAbilityDataAsInteger",
+									"dataField": "B"
+								},
+								"value2": {
+									"type": "rawInteger",
+									"value": 8
+								}
+							}
+						},
+						"requiresPayment": {
+							"type": "i2b",
+							"value": {
+								"type": "i&",
+								"value1": {
+									"type": "getAbilityDataAsInteger",
+									"dataField": "B"
+								},
+								"value2": {
+									"type": "rawInteger",
+									"value": 16
+								}
+							}
+						},
+						"altitudeAdjustmentDelay": {
+							"type": "getAbilityCastTime"
+						},
+						"altitudeAdjustmentTime": {
+							"type": "getAbilityDataAsFloat",
+							"dataField": "C"
+						},
+						"landingDelayTime": {
+							"type": "getAbilityDataAsFloat",
+							"dataField": "D"
+						},
+						"transformTime": {
+							"type": "getAbilityDuration"
+						},
+						"duration": {
+							"type": "getAbilityHeroDuration"
+						},
+						"buffId": {
+							"type": "getFirstBuffId",
+							"defaultId": {
+								"type": "reuseID",
+								"name": {
+									"type": "rawString",
+									"value": "defaultBuffId"
+								}
+							}
+						},
+						"onTransformActions": [{
+								"type": "runReuseAction",
+								"name": {
+									"type": "rawString",
+									"value": "onTransform"
+								}
+							},{
+								"type": "attemptToReOrderPreviousBehavior"
+						}],
+						"onUntransformActions": [{
+								"type": "runReuseAction",
+								"name": {
+									"type": "rawString",
+									"value": "onUnTransform"
+								}
+							},{
+								"type": "runReuseAction",
+								"name": {
+									"type": "rawString",
+									"value": "clearBaseType"
+								}
+							},{
+								"type": "if",
+								"condition": {
+									"type": "f!=0",
+									"value": {
+										"type": "getAbilityDuration"
+									}
+								},
+								"thenActions": [{
+									"type": "attemptToReOrderPreviousBehavior"
+								}]
+						}]
+				}],
+				"elseActions": []
+		}],
+		"onRemoveDisabledAbility": [{
+			"type": "transformedUnitAbilityRemove",
+			"unit": {
+				"type": "getCastingUnit"
+			},
+			"baseUnitId": {
+				"type": "getStoredIDByKey",
+				"key": {
+					"type": "rawString",
+					"value": "baseType"
+				},
+				"instanceValue": {
+					"type": "rawBoolean",
+					"value": "false"
+				}
+			},
+			"alternateUnitId": {
+				"type": "getAbilityUnitId"
+			},
+			"permanent": {
+				"type": "i2b",
+				"value": {
+					"type": "i&",
+					"value1": {
+						"type": "getAbilityDataAsInteger",
+						"dataField": "B"
+					},
+					"value2": {
+						"type": "rawInteger",
+						"value": 8
+					}
+				}
+			},
+			"onUntransformActions": [{
+					"type": "runReuseAction",
+					"name": {
+						"type": "rawString",
+						"value": "onUnTransform"
+					}
+				},{
+					"type": "runReuseAction",
+					"name": {
+						"type": "rawString",
+						"value": "clearBaseType"
+					}
+			}]
+		}],
+		"onLevelChange": [{
+			"type": "runReuseAction",
+			"name": {
+				"type": "rawString",
+				"value": "onLevelChange"
+			}
+		}],
+		"onEndCasting": [{
+				"type": "runReuseAction",
+				"name": {
+					"type": "rawString",
+					"value": "storeBaseType"
+				}
+			},{
+				"type": "createTemporarySpellEffectOnUnit",
+				"target": {
+					"type": "getCastingUnit"
+				},
+				"id": {
+					"type": "getAlias"
+				},
+				"effectType": "CASTER"
+			},{
+				"type": "setPreventEndEvents"
+			},{
+				"type": "transformUnit",
+				"unit": {
+					"type": "getCastingUnit"
+				},
+				"baseUnitId": {
+					"type": "getStoredIDByKey",
+					"key": {
+						"type": "rawString",
+						"value": "baseType"
+					},
+					"instanceValue": {
+						"type": "rawBoolean",
+						"value": "false"
+					}
+				},
+				"alternateUnitId": {
+					"type": "getAbilityUnitId"
+				},
+				"immediateLanding": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 2
+						}
+					}
+				},
+				"immediateTakeOff": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 4
+						}
+					}
+				},
+				"permanent": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 8
+						}
+					}
+				},
+				"requiresPayment": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 16
+						}
+					}
+				},
+				"altitudeAdjustmentDelay": {
+					"type": "getAbilityCastTime"
+				},
+				"altitudeAdjustmentTime": {
+					"type": "getAbilityDataAsFloat",
+					"dataField": "C"
+				},
+				"landingDelayTime": {
+					"type": "getAbilityDataAsFloat",
+					"dataField": "D"
+				},
+				"transformTime": {
+					"type": "getAbilityDuration"
+				},
+				"duration": {
+					"type": "getAbilityHeroDuration"
+				},
+				"buffId": {
+					"type": "getFirstBuffId",
+					"defaultId": {
+						"type": "reuseID",
+						"name": {
+							"type": "rawString",
+							"value": "defaultBuffId"
+						}
+					}
+				},
+				"onTransformActions": [{
+						"type": "runReuseAction",
+						"name": {
+							"type": "rawString",
+							"value": "onTransform"
+						}
+					},{
+						"type": "attemptToReOrderPreviousBehavior"
+				}],
+				"onUntransformActions": [{
+						"type": "runReuseAction",
+						"name": {
+							"type": "rawString",
+							"value": "onUnTransform"
+						}
+					},{
+						"type": "runReuseAction",
+						"name": {
+							"type": "rawString",
+							"value": "clearBaseType"
+						}
+					},{
+						"type": "if",
+						"condition": {
+							"type": "f!=0",
+							"value": {
+								"type": "getAbilityDuration"
+							}
+						},
+						"thenActions": [{
+							"type": "attemptToReOrderPreviousBehavior"
+						}]
+				}]
+			},{
+				"type": "if",
+				"condition": {
+					"type": "notNull",
+					"value": {
+						"type": "isTransformingToAlternate"
+					}
+				},
+				"thenActions": [{
+						"type": "if",
+						"condition": {
+							"type": "isTransformingToAlternate"
+						},
+						"thenActions": [{
+								"type": "activateToggledAbility"
+							},{
+								"type": "runReuseAction",
+								"name": {
+									"type": "rawString",
+									"value": "onTransformExtra"
+								}
+						}],
+						"elseActions": [{
+								"type": "deactivateToggledAbility"
+							},{
+								"type": "runReuseAction",
+								"name": {
+									"type": "rawString",
+									"value": "onUnTransformExtra"
+								}
+						}]
+				}]
+		}]
+	},{
+		"ids": [{"id":"Abur", "castId": "burrow", "uncastId": "unburrow"}],
+		"type": "INHERIT",
+		"parentId": "Arav",
+		"overrideFields": {
+			"physicalSpell": {
+				"type": "rawBoolean",
+				"value": "true"
+			}
+		},
+		"reuseActions": {
+			"setup": [{
+				"type": "createStateModBuff",
+				"buffType": "INVISIBLE",
+				"value": {
+					"type": "rawLong",
+					"value": 2
+				}
+			}],
+			"onTransform": [{
+				"type": "addStateModBuff",
+				"targetUnit": {
+					"type": "getCastingUnit"
+				},
+				"buff": {
+					"type": "getLastCreatedStateModBuff"
+				}
+			}],
+			"onUnTransform": [{
+				"type": "removeStateModBuff",
+				"targetUnit": {
+					"type": "getCastingUnit"
+				},
+				"buff": {
+					"type": "getLastCreatedStateModBuff"
+				}
+			}]
+		}
+	},{
+		"ids": [{"id":"Astn", "castId": "stoneform", "uncastId": "unstoneform"}],
+		"type": "INHERIT",
+		"parentId": "Arav",
+		"overrideFields": {
+			"physicalSpell": {
+				"type": "rawBoolean",
+				"value": "true"
+			}
+		},
+		"reuseActions": {
+			"setup": [{
+				"type": "createNonStackingStatBuff",
+				"buffType": {
+					"type": "getNonStackingStatBuffTypeFromString",
+					"id": {
+						"type": "rawString",
+						"value": "HPGEN"
+					}
+				},
+				"stackingKey": {
+					"type": "getAllowStackingKey"
+				},
+				"value": {
+					"type": "getAbilityDataAsFloat",
+					"dataField": "E"
+				}
+			}],
+			"onTransform": [{
+				"type": "addNonStackingStatBuff",
+				"targetUnit": {
+					"type": "getCastingUnit"
+				},
+				"buff": {
+					"type": "getLastCreatedNonStackingStatBuff"
+				}
+			}],
+			"onTransformExtra": [{
+				"type": "resetCooldown"
+			}],
+			"onUnTransform": [{
+				"type": "removeNonStackingStatBuff",
+				"targetUnit": {
+					"type": "getCastingUnit"
+				},
+				"buff": {
+					"type": "getLastCreatedNonStackingStatBuff"
+				}
+			}],
+			"onLevelChange": [{
+				"type": "updateNonStackingStatBuff",
+				"buff": {
+					"type": "getLastCreatedNonStackingStatBuff"
+				},
+				"value": {
+					"type": "getAbilityDataAsFloat",
+					"dataField": "E"
+				}
+			}]
+		}
+	},{
+		"ids": [{"id":"Acpf", "castId": "corporealform", "uncastId": "uncorporealform"}],
+		"type": "INHERIT",
+		"parentId": "Arav",
+		"reuseActions": {
+			"setup": [{
+				"type": "createStateModBuff",
+				"buffType": "ETHEREAL"
+			}],
+			"onTransform": [{
+				"type": "removeStateModBuff",
+				"targetUnit": {
+					"type": "getCastingUnit"
+				},
+				"buff": {
+					"type": "getLastCreatedStateModBuff"
+				}
+			}],
+			"onTransformExtra": [{
+				"type": "resetCooldown"
+			}],
+			"onUnTransform": [{
+				"type": "addStateModBuff",
+				"targetUnit": {
+					"type": "getCastingUnit"
+				},
+				"buff": {
+					"type": "getLastCreatedStateModBuff"
+				}
+			}]
+		},
+		"onAddDisabledAbility": [{
+				"type": "runReuseAction",
+				"name": {
+					"type": "rawString",
+					"value": "setup"
+				}
+			},{
+				"type": "if",
+				"condition": {
+					"type": "isToggleAbilityActive"
+				},
+				"thenActions": [{
+					"type": "runReuseAction",
+					"name": {
+						"type": "rawString",
+						"value": "storeBaseType"
+					}
+				},{
+					"type": "transformedUnitAbilityAdd",
+					"unit": {
+						"type": "getCastingUnit"
+					},
+					"baseUnitId": {
+						"type": "getAbilityDataAsID",
+						"dataField": "A"
+					},
+					"alternateUnitId": {
+						"type": "getAbilityUnitId"
+					},
+					"immediateLanding": {
+						"type": "i2b",
+						"value": {
+							"type": "i&",
+							"value1": {
+								"type": "getAbilityDataAsInteger",
+								"dataField": "B"
+							},
+							"value2": {
+								"type": "rawInteger",
+								"value": 2
+							}
+						}
+					},
+					"immediateTakeOff": {
+						"type": "i2b",
+						"value": {
+							"type": "i&",
+							"value1": {
+								"type": "getAbilityDataAsInteger",
+								"dataField": "B"
+							},
+							"value2": {
+								"type": "rawInteger",
+								"value": 4
+							}
+						}
+					},
+					"permanent": {
+						"type": "i2b",
+						"value": {
+							"type": "i&",
+							"value1": {
+								"type": "getAbilityDataAsInteger",
+								"dataField": "B"
+							},
+							"value2": {
+								"type": "rawInteger",
+								"value": 8
+							}
+						}
+					},
+					"requiresPayment": {
+						"type": "i2b",
+						"value": {
+							"type": "i&",
+							"value1": {
+								"type": "getAbilityDataAsInteger",
+								"dataField": "B"
+							},
+							"value2": {
+								"type": "rawInteger",
+								"value": 16
+							}
+						}
+					},
+					"altitudeAdjustmentDelay": {
+						"type": "getAbilityCastTime"
+					},
+					"altitudeAdjustmentTime": {
+						"type": "getAbilityDataAsFloat",
+						"dataField": "C"
+					},
+					"landingDelayTime": {
+						"type": "getAbilityDataAsFloat",
+						"dataField": "D"
+					},
+					"transformTime": {
+						"type": "getAbilityDuration"
+					},
+					"duration": {
+						"type": "getAbilityHeroDuration"
+					},
+					"buffId": {
+						"type": "getFirstBuffId",
+						"defaultId": {
+							"type": "reuseID",
+							"name": {
+								"type": "rawString",
+								"value": "defaultBuffId"
+							}
+						}
+					},
+					"onTransformActions": [{
+							"type": "runReuseAction",
+							"name": {
+								"type": "rawString",
+								"value": "onTransform"
+							}
+						},{
+							"type": "attemptToReOrderPreviousBehavior"
+					}],
+					"onUntransformActions": [{
+							"type": "runReuseAction",
+							"name": {
+								"type": "rawString",
+								"value": "onUnTransform"
+							}
+						},{
+							"type": "runReuseAction",
+							"name": {
+								"type": "rawString",
+								"value": "clearBaseType"
+							}
+						},{
+							"type": "if",
+							"condition": {
+								"type": "f!=0",
+								"value": {
+									"type": "getAbilityDuration"
+								}
+							},
+							"thenActions": [{
+								"type": "attemptToReOrderPreviousBehavior"
+							}]
+					}]
+				}],
+				"elseActions": [{
+					"type": "runReuseAction",
+					"name": {
+						"type": "rawString",
+						"value": "onUnTransform"
+					}
+				}]
+		}],
+		"onRemoveDisabledAbility": [{
+			"type": "transformedUnitAbilityRemove",
+			"unit": {
+				"type": "getCastingUnit"
+			},
+			"baseUnitId": {
+				"type": "getStoredIDByKey",
+				"key": {
+					"type": "rawString",
+					"value": "baseType"
+				},
+				"instanceValue": {
+					"type": "rawBoolean",
+					"value": "false"
+				}
+			},
+			"alternateUnitId": {
+				"type": "getAbilityUnitId"
+			},
+			"permanent": {
+				"type": "i2b",
+				"value": {
+					"type": "i&",
+					"value1": {
+						"type": "getAbilityDataAsInteger",
+						"dataField": "B"
+					},
+					"value2": {
+						"type": "rawInteger",
+						"value": 8
+					}
+				}
+			}
+		}]
+	},{
+		"ids": [{"id":"Aetf", "castId": "etherealform", "uncastId": "unetherealform"}],
+		"type": "INHERIT",
+		"parentId": "Arav",
+		"reuseActions": {
+			"setup": [{
+				"type": "createStateModBuff",
+				"buffType": "ETHEREAL"
+			}],
+			"onTransform": [{
+				"type": "addStateModBuff",
+				"targetUnit": {
+					"type": "getCastingUnit"
+				},
+				"buff": {
+					"type": "getLastCreatedStateModBuff"
+				}
+			}],
+			"onTransformExtra": [{
+				"type": "resetCooldown"
+			}],
+			"onUnTransform": [{
+				"type": "removeStateModBuff",
+				"targetUnit": {
+					"type": "getCastingUnit"
+				},
+				"buff": {
+					"type": "getLastCreatedStateModBuff"
+				}
+			}]
+		}
+	},{
+		"ids": [{"id":"Aave", "castId": "avengerform", "uncastId": "unavengerform"}],
+		"type": "INHERIT",
+		"parentId": "Arav",
+		"reuseActions": {
+			"onTransform": [{
+				"type": "setMp",
+				"target": {
+					"type": "getCastingUnit"
+				},
+				"amount": {
+					"type": "getUnitInitialMana",
+					"unit": {
+						"type": "getCastingUnit"
+					}
+				}
+			}]
+		}
+	},{
+		"ids": [{"id":"ANcr", "castId": "chemicalrage"}],
+		"type": "INHERIT",
+		"parentId": "Arav",
+		"reuseCallbacks": {
+			"defaultBuffId": {
+				"type": "getWar3IDFromString",
+				"id": "BNcr"
+			}
+		},
+		"reuseActions": {
+			"onTransform": [{
+				"type": "disableAbility"
+			}],
+			"onUnTransform": [{
+				"type": "enableAbility"
+			}]
+		},
+		"displayFields": {
+			"alternateUnitId": {
+				"type": "getStoredIDByKey",
+				"key": {
+					"type": "rawString",
+					"value": "null"
+				}
+			}
+		},
+		"onAddDisabledAbility": [],
+		"onEndCasting": [{
+				"type": "runReuseAction",
+				"name": {
+					"type": "rawString",
+					"value": "storeBaseType"
+				}
+			},{
+				"type": "createTemporarySpellEffectOnUnit",
+				"target": {
+					"type": "getCastingUnit"
+				},
+				"id": {
+					"type": "getAlias"
+				},
+				"effectType": "CASTER"
+			},{
+				"type": "setPreventEndEvents"
+			},{
+				"type": "transformUnit",
+				"unit": {
+					"type": "getCastingUnit"
+				},
+				"baseUnitId": {
+					"type": "getStoredIDByKey",
+					"key": {
+						"type": "rawString",
+						"value": "baseType"
+					},
+					"instanceValue": {
+						"type": "rawBoolean",
+						"value": "false"
+					}
+				},
+				"alternateUnitId": {
+					"type": "getAbilityUnitId"
+				},
+				"immediateLanding": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 2
+						}
+					}
+				},
+				"immediateTakeOff": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 4
+						}
+					}
+				},
+				"permanent": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 8
+						}
+					}
+				},
+				"requiresPayment": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 16
+						}
+					}
+				},
+				"altitudeAdjustmentDelay": {
+					"type": "getAbilityCastTime"
+				},
+				"altitudeAdjustmentTime": {
+					"type": "getAbilityDataAsFloat",
+					"dataField": "C"
+				},
+				"landingDelayTime": {
+					"type": "getAbilityDataAsFloat",
+					"dataField": "D"
+				},
+				"transformTime": {
+					"type": "getAbilityDuration"
+				},
+				"duration": {
+					"type": "getAbilityHeroDuration"
+				},
+				"buffId": {
+					"type": "getFirstBuffId",
+					"defaultId": {
+						"type": "reuseID",
+						"name": {
+							"type": "rawString",
+							"value": "defaultBuffId"
+						}
+					}
+				},
+				"instantTransformAtDurationEnd": {
+					"type": "rawBoolean",
+					"value": "true"
+				},
+				"onlyTransformToAlternate": {
+					"type": "rawBoolean",
+					"value": "true"
+				},
+				"onTransformActions": [{
+						"type": "runReuseAction",
+						"name": {
+							"type": "rawString",
+							"value": "onTransform"
+						}
+					},{
+						"type": "attemptToReOrderPreviousBehavior"
+				}],
+				"onUntransformActions": [{
+						"type": "runReuseAction",
+						"name": {
+							"type": "rawString",
+							"value": "onUnTransform"
+						}
+					},{
+						"type": "runReuseAction",
+						"name": {
+							"type": "rawString",
+							"value": "clearBaseType"
+						}
+				}]
+		}]
+	},{
+		"ids": [{"id":"AEme", "castId": "metamorphosis"}],
+		"type": "INHERIT",
+		"parentId": "Arav",
+		"reuseCallbacks": {
+			"defaultBuffId": {
+				"type": "getWar3IDFromString",
+				"id": "BEme"
+			}
+		},
+		"displayFields": {
+			"toggleable": {
+				"type": "rawBoolean",
+				"value": "false"
+			}
+		},
+		"reuseActions": {
+			"setup": [{
+				"type": "createNonStackingStatBuff",
+				"buffType": {
+					"type": "getNonStackingStatBuffTypeFromString",
+					"id": {
+						"type": "rawString",
+						"value": "MAXHP"
+					}
+				},
+				"stackingKey": {
+					"type": "getAllowStackingKey"
+				},
+				"value": {
+					"type": "getAbilityDataAsFloat",
+					"dataField": "E"
+				}
+			}],
+			"onTransform": [{
+					"type": "addNonStackingStatBuff",
+					"targetUnit": {
+						"type": "getCastingUnit"
+					},
+					"buff": {
+						"type": "getLastCreatedNonStackingStatBuff"
+					}
+				},{
+					"type": "deactivateToggledAbility"
+			}],
+			"onUnTransform": [{
+				"type": "removeNonStackingStatBuff",
+				"targetUnit": {
+					"type": "getCastingUnit"
+				},
+				"buff": {
+					"type": "getLastCreatedNonStackingStatBuff"
+				}
+			}],
+			"onLevelChange": [{
+				"type": "updateNonStackingStatBuff",
+				"buff": {
+					"type": "getLastCreatedNonStackingStatBuff"
+				},
+				"value": {
+					"type": "getAbilityDataAsFloat",
+					"dataField": "E"
+				}
+			}]
+		},
+		"onEndCasting": [{
+				"type": "runReuseAction",
+				"name": {
+					"type": "rawString",
+					"value": "storeBaseType"
+				}
+			},{
+				"type": "createTemporarySpellEffectOnUnit",
+				"target": {
+					"type": "getCastingUnit"
+				},
+				"id": {
+					"type": "getAlias"
+				},
+				"effectType": "CASTER"
+			},{
+				"type": "setPreventEndEvents"
+			},{
+				"type": "transformUnit",
+				"unit": {
+					"type": "getCastingUnit"
+				},
+				"baseUnitId": {
+					"type": "getStoredIDByKey",
+					"key": {
+						"type": "rawString",
+						"value": "baseType"
+					},
+					"instanceValue": {
+						"type": "rawBoolean",
+						"value": "false"
+					}
+				},
+				"alternateUnitId": {
+					"type": "getAbilityUnitId"
+				},
+				"immediateLanding": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 2
+						}
+					}
+				},
+				"immediateTakeOff": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 4
+						}
+					}
+				},
+				"permanent": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 8
+						}
+					}
+				},
+				"requiresPayment": {
+					"type": "i2b",
+					"value": {
+						"type": "i&",
+						"value1": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "B"
+						},
+						"value2": {
+							"type": "rawInteger",
+							"value": 16
+						}
+					}
+				},
+				"altitudeAdjustmentDelay": {
+					"type": "getAbilityCastTime"
+				},
+				"altitudeAdjustmentTime": {
+					"type": "getAbilityDataAsFloat",
+					"dataField": "C"
+				},
+				"landingDelayTime": {
+					"type": "getAbilityDataAsFloat",
+					"dataField": "D"
+				},
+				"transformTime": {
+					"type": "getAbilityDuration"
+				},
+				"duration": {
+					"type": "getAbilityHeroDuration"
+				},
+				"buffId": {
+					"type": "getFirstBuffId",
+					"defaultId": {
+						"type": "reuseID",
+						"name": {
+							"type": "rawString",
+							"value": "defaultBuffId"
+						}
+					}
+				},
+				"onTransformActions": [{
+						"type": "runReuseAction",
+						"name": {
+							"type": "rawString",
+							"value": "onTransform"
+						}
+					},{
+						"type": "attemptToReOrderPreviousBehavior"
+				}],
+				"onUntransformActions": [{
+						"type": "runReuseAction",
+						"name": {
+							"type": "rawString",
+							"value": "onUnTransform"
+						}
+					},{
+						"type": "runReuseAction",
+						"name": {
+							"type": "rawString",
+							"value": "clearBaseType"
+						}
+					},{
+						"type": "if",
+						"condition": {
+							"type": "f!=0",
+							"value": {
+								"type": "getAbilityDuration"
+							}
+						},
+						"thenActions": [{
+							"type": "attemptToReOrderPreviousBehavior"
+						}]
+				}]
+		}]
+	},{
+		"ids": [{"id":"ANrg", "castId": "robogoblin", "uncastId": "unrobogoblin"}],
+		"type": "INHERIT",
+		"parentId": "Arav",
+		"reuseActions": {
+			"setup": [{
+					"type": "createNonStackingStatBuff",
+					"buffType": {
+						"type": "getNonStackingStatBuffTypeFromString",
+						"id": {
+							"type": "rawString",
+							"value": "STR"
+						}
+					},
+					"stackingKey": {
+						"type": "getAllowStackingKey"
+					},
+					"value": {
+						"type": "getAbilityDataAsFloat",
+						"dataField": "E"
+					}
+				},{
+					"type": "storeValueLocally",
+					"key": {
+						"type": "rawString",
+						"value": "strbuff"
+					},
+					"instanceValue": {
+						"type": "rawBoolean",
+						"value": "false"
+					},
+					"valueToStore": {
+						"type": "getLastCreatedNonStackingStatBuff"
+					}
+				},{
+					"type": "createNonStackingStatBuff",
+					"buffType": {
+						"type": "getNonStackingStatBuffTypeFromString",
+						"id": {
+							"type": "rawString",
+							"value": "DEF"
+						}
+					},
+					"stackingKey": {
+						"type": "getAllowStackingKey"
+					},
+					"value": {
+						"type": "getAbilityDataAsFloat",
+						"dataField": "F"
+					}
+				},{
+					"type": "storeValueLocally",
+					"key": {
+						"type": "rawString",
+						"value": "defbuff"
+					},
+					"instanceValue": {
+						"type": "rawBoolean",
+						"value": "false"
+					},
+					"valueToStore": {
+						"type": "getLastCreatedNonStackingStatBuff"
+					}
+			}],
+			"onTransform": [{
+					"type": "addNonStackingStatBuff",
+					"targetUnit": {
+						"type": "getCastingUnit"
+					},
+					"buff": {
+						"type": "getStoredNonStackingStatBuffByKey",
+						"key": {
+							"type": "rawString",
+							"value": "strbuff"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						}
+					}
+				},{
+					"type": "addNonStackingStatBuff",
+					"targetUnit": {
+						"type": "getCastingUnit"
+					},
+					"buff": {
+						"type": "getStoredNonStackingStatBuffByKey",
+						"key": {
+							"type": "rawString",
+							"value": "defbuff"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						}
+					}
+			}],
+			"onUnTransform": [{
+					"type": "removeNonStackingStatBuff",
+					"targetUnit": {
+						"type": "getCastingUnit"
+					},
+					"buff": {
+						"type": "getStoredNonStackingStatBuffByKey",
+						"key": {
+							"type": "rawString",
+							"value": "strbuff"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						}
+					}
+				},{
+					"type": "removeNonStackingStatBuff",
+					"targetUnit": {
+						"type": "getCastingUnit"
+					},
+					"buff": {
+						"type": "getStoredNonStackingStatBuffByKey",
+						"key": {
+							"type": "rawString",
+							"value": "defbuff"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						}
+					}
+			}],
+			"onLevelChange": [{
+					"type": "updateNonStackingStatBuff",
+					"buff": {
+						"type": "getStoredNonStackingStatBuffByKey",
+						"key": {
+							"type": "rawString",
+							"value": "strbuff"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						}
+					},
+					"value": {
+						"type": "getAbilityDataAsFloat",
+						"dataField": "E"
+					}
+				},{
+					"type": "updateNonStackingStatBuff",
+					"buff": {
+						"type": "getStoredNonStackingStatBuffByKey",
+						"key": {
+							"type": "rawString",
+							"value": "defbuff"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						}
+					},
+					"value": {
+						"type": "getAbilityDataAsFloat",
+						"dataField": "F"
+					}
+			}]
+		}
+	},{
+		"ids": [{"id":"ANsu", "castId": "submerge", "uncastId": "unsubmerge"}],
+		"type": "INHERIT",
+		"parentId": "Abur",
+		"extraCastConditions": [{
+			"type": "setCantUseReasonOnFailure",
+			"condition": {
+				"type": "isLocationDeepWater",
+				"location": {
+					"type": "getUnitLocation",
+					"unit": {
+						"type": "getCastingUnit"
+					}
+				}
+			},
+			"reason": "UNABLE_TO_SUBMERGE_THERE"
+		}],
+		"reuseActions": {
+			"onUnTransform": [{
+				"type": "addSecondaryAnimationTag",
+				"unit": {
+					"type": "getCastingUnit"
+				},
+				"tag": {
+					"type": "rawString",
+					"value": "SWIM"
+				}
+			}]
+		}
+	},{
+		"ids": [{"id":"Acha"}],
+		"type": "HIDDEN",
+		"onAddAbility": [{
+			"type": "createTimer",
+			"timeout": {
+				"type": "rawFloat",
+				"value": "0"
+			},
+			"actions": [{
+				"type": "if",
+				"condition": {
+					"type": "isUnitAlive",
+					"unit": {
+						"type": "getCastingUnit"
+					}
+				},
+				"thenActions": [{
+					"type": "transformUnitInstant",
+					"unit": {
+						"type": "getCastingUnit"
+					},
+					"alternateUnitId": {
+						"type": "getAbilityUnitId"
+					},
+					"permanent": {
+						"type": "rawBoolean",
+						"value": "true"
+					},
+					"keepRatios": {
+						"type": "rawBoolean",
+						"value": "false"
+					}
+				}]
+			}]
+		}]
+	},{
+		"ids": [{"id":"Aphx"}],
+		"type": "HIDDEN",
+		"reuseActions": {
+			"storeBaseType": [{
+				"type": "if",
+				"condition": {
+					"type": "isNull",
+					"value": {
+						"type": "getStoredIDByKey",
+						"key": {
+							"type": "rawString",
+							"value": "baseType"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						}
+					}
+				},
+				"thenActions": [{
+					"type": "if",
+					"condition": {
+						"type": "not",
+						"condition": {
+							"type": "or",
+							"conditions": [{
+									"type": "isUnitType",
+									"unit": {
+										"type": "getCastingUnit"
+									},
+									"unitType": {
+										"type": "getAbilityDataAsID",
+										"dataField": "A"
+									}
+								},{
+									"type": "isUnitType",
+									"unit": {
+										"type": "getCastingUnit"
+									},
+									"unitType": {
+										"type": "getAbilityUnitId"
+									}
+							}]
+						}
+					},
+					"thenActions": [{
+						"type": "storeValueLocally",
+						"key": {
+							"type": "rawString",
+							"value": "baseType"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						},
+						"valueToStore": {
+							"type": "getUnitType",
+							"unit": {
+								"type": "getCastingUnit"
+							}
+						}
+					}],
+					"elseActions": [{
+						"type": "storeValueLocally",
+						"key": {
+							"type": "rawString",
+							"value": "baseType"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						},
+						"valueToStore": {
+							"type": "getAbilityDataAsID",
+							"dataField": "A"
+						}
+					}]
+				}]
+			}],
+			"clearBaseType": [{
+				"type": "storeValueLocally",
+				"key": {
+					"type": "rawString",
+					"value": "baseType"
+				},
+				"instanceValue": {
+					"type": "rawBoolean",
+					"value": "false"
+				},
+				"valueToStore": {
+					"type": "null"
+				}
+			}],
+			"onTransform": [{
+					"type": "removeStateModBuff",
+					"targetUnit": {
+						"type": "getCastingUnit"
+					},
+					"buff": {
+						"type": "getStoredStateModBuffByKey",
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						},
+						"key": {
+							"type": "rawString",
+							"value": "invuln"
+						}
+					}
+				},{
+					"type": "removeStateModBuff",
+					"targetUnit": {
+						"type": "getCastingUnit"
+					},
+					"buff": {
+						"type": "getStoredStateModBuffByKey",
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "false"
+						},
+						"key": {
+							"type": "rawString",
+							"value": "magim"
+						}
+					}
+				},{
+					"type": "removeNonStackingStatBuff",
+					"targetUnit": {
+						"type": "getCastingUnit"
+					},
+					"buff": {
+						"type": "getLastCreatedNonStackingStatBuff"
+					}
+				},{
+					"type": "setHp",
+					"target": {
+						"type": "getListenerUnit"
+					},
+					"amount": {
+						"type": "rawFloat",
+						"value": 100
+					},
+					"isPercent": {
+						"type": "rawBoolean",
+						"value": "true"
+					}
+			}],
+			"onUnTransform": [{
+				"type": "createTemporarySpellEffectAtLocation",
+				"location": {
+					"type": "getUnitLocation",
+					"unit": {
+						"type": "getCastingUnit"
+					}
+				},
+				"id": {
+					"type": "getAlias"
+				},
+				"effectType": "CASTER"
+			}]
+		},
+		"onAddDisabledAbility": [{
+				"type": "createStateModBuff",
+				"buffType": "INVULNERABLE"
+			},{
+				"type": "storeValueLocally",
+				"key": {
+					"type": "rawString",
+					"value": "invuln"
+				},
+				"instanceValue": {
+					"type": "rawBoolean",
+					"value": "false"
+				},
+				"valueToStore": {
+					"type": "getLastCreatedStateModBuff"
+				}
+			},{
+				"type": "createStateModBuff",
+				"buffType": "MAGIC_IMMUNE"
+			},{
+				"type": "storeValueLocally",
+				"key": {
+					"type": "rawString",
+					"value": "magim"
+				},
+				"instanceValue": {
+					"type": "rawBoolean",
+					"value": "false"
+				},
+				"valueToStore": {
+					"type": "getLastCreatedStateModBuff"
+				}
+			},{
+				"type": "createNonStackingStatBuff",
+				"buffType": {
+					"type": "getNonStackingStatBuffTypeFromString",
+					"id": {
+						"type": "rawString",
+						"value": "HPGENPCT"
+					}
+				},
+				"stackingKey": {
+					"type": "getAllowStackingKey"
+				},
+				"value": {
+					"type": "rawFloat",
+					"value": -1
+				}
+			},{
+				"type": "createDeathReplacementEffect",
+				"actions": [{
+					"type": "if",
+					"condition": {
+						"type": "not",
+						"condition": {
+							"type": "isUnitType",
+							"unit": {
+								"type": "getCastingUnit"
+							},
+							"unitType": {
+								"type": "getAbilityUnitId"
+							}
+						}
+					},
+					"thenActions": [{
+							"type": "setReviving"
+						},{
+							"type": "addStateModBuff",
+							"targetUnit": {
+								"type": "getCastingUnit"
+							},
+							"buff": {
+								"type": "getStoredStateModBuffByKey",
+								"instanceValue": {
+									"type": "rawBoolean",
+									"value": "false"
+								},
+								"key": {
+									"type": "rawString",
+									"value": "invuln"
+								}
+							}
+						},{
+							"type": "addStateModBuff",
+							"targetUnit": {
+								"type": "getCastingUnit"
+							},
+							"buff": {
+								"type": "getStoredStateModBuffByKey",
+								"instanceValue": {
+									"type": "rawBoolean",
+									"value": "false"
+								},
+								"key": {
+									"type": "rawString",
+									"value": "magim"
+								}
+							}
+						},{
+							"type": "addNonStackingStatBuff",
+							"targetUnit": {
+								"type": "getCastingUnit"
+							},
+							"buff": {
+								"type": "getLastCreatedNonStackingStatBuff"
+							}
+						},{
+							"type": "setHp",
+							"target": {
+								"type": "getCastingUnit"
+							},
+							"amount": {
+								"type": "rawFloat",
+								"value": 1
+							}
+						},{
+							"type": "runReuseAction",
+							"name": {
+								"type": "rawString",
+								"value": "storeBaseType"
+							}
+						},{
+							"type": "createTemporarySpellEffectOnUnit",
+							"target": {
+								"type": "getCastingUnit"
+							},
+							"id": {
+								"type": "getAlias"
+							},
+							"effectType": "CASTER"
+						},{
+							"type": "sendStartCastingEvents"
+						},{
+							"type": "transformUnit",
+							"unit": {
+								"type": "getCastingUnit"
+							},
+							"baseUnitId": {
+								"type": "getStoredIDByKey",
+								"key": {
+									"type": "rawString",
+									"value": "baseType"
+								},
+								"instanceValue": {
+									"type": "rawBoolean",
+									"value": "false"
+								}
+							},
+							"alternateUnitId": {
+								"type": "getAbilityUnitId"
+							},
+							"immediateLanding": {
+								"type": "i2b",
+								"value": {
+									"type": "i&",
+									"value1": {
+										"type": "getAbilityDataAsInteger",
+										"dataField": "B"
+									},
+									"value2": {
+										"type": "rawInteger",
+										"value": 2
+									}
+								}
+							},
+							"immediateTakeOff": {
+								"type": "i2b",
+								"value": {
+									"type": "i&",
+									"value1": {
+										"type": "getAbilityDataAsInteger",
+										"dataField": "B"
+									},
+									"value2": {
+										"type": "rawInteger",
+										"value": 4
+									}
+								}
+							},
+							"permanent": {
+								"type": "i2b",
+								"value": {
+									"type": "i&",
+									"value1": {
+										"type": "getAbilityDataAsInteger",
+										"dataField": "B"
+									},
+									"value2": {
+										"type": "rawInteger",
+										"value": 8
+									}
+								}
+							},
+							"requiresPayment": {
+								"type": "i2b",
+								"value": {
+									"type": "i&",
+									"value1": {
+										"type": "getAbilityDataAsInteger",
+										"dataField": "B"
+									},
+									"value2": {
+										"type": "rawInteger",
+										"value": 16
+									}
+								}
+							},
+							"altitudeAdjustmentDelay": {
+								"type": "getAbilityCastTime"
+							},
+							"altitudeAdjustmentTime": {
+								"type": "getAbilityDataAsFloat",
+								"dataField": "C"
+							},
+							"landingDelayTime": {
+								"type": "getAbilityDataAsFloat",
+								"dataField": "D"
+							},
+							"transformTime": {
+								"type": "getAbilityDuration"
+							},
+							"duration": {
+								"type": "getAbilityHeroDuration"
+							},
+							"buffId": {
+								"type": "getWar3IDFromString",
+								"id": "Bphx"
+							},
+							"onTransformActions": [{
+								"type": "runReuseAction",
+								"name": {
+									"type": "rawString",
+									"value": "onTransform"
+								}
+							}],
+							"onUntransformActions": [{
+									"type": "runReuseAction",
+									"name": {
+										"type": "rawString",
+										"value": "onUnTransform"
+									}
+								},{
+									"type": "runReuseAction",
+									"name": {
+										"type": "rawString",
+										"value": "clearBaseType"
+									}
+							}]
+						},{
+							"type": "forceBeginCreatedBehavior"
+					}]
+				}]
+			},{
+				"type": "if",
+				"condition": {
+					"type": "isUnitType",
+					"unit": {
+						"type": "getCastingUnit"
+					},
+					"unitType": {
+						"type": "getAbilityUnitId"
+					}
+				},
+				"thenActions": [{
+						"type": "runReuseAction",
+						"name": {
+							"type": "rawString",
+							"value": "storeBaseType"
+						}
+					},{
+						"type": "transformedUnitAbilityAdd",
+						"unit": {
+							"type": "getCastingUnit"
+						},
+						"baseUnitId": {
+							"type": "getAbilityDataAsID",
+							"dataField": "A"
+						},
+						"alternateUnitId": {
+							"type": "getAbilityUnitId"
+						},
+						"immediateLanding": {
+							"type": "i2b",
+							"value": {
+								"type": "i&",
+								"value1": {
+									"type": "getAbilityDataAsInteger",
+									"dataField": "B"
+								},
+								"value2": {
+									"type": "rawInteger",
+									"value": 2
+								}
+							}
+						},
+						"immediateTakeOff": {
+							"type": "i2b",
+							"value": {
+								"type": "i&",
+								"value1": {
+									"type": "getAbilityDataAsInteger",
+									"dataField": "B"
+								},
+								"value2": {
+									"type": "rawInteger",
+									"value": 4
+								}
+							}
+						},
+						"permanent": {
+							"type": "i2b",
+							"value": {
+								"type": "i&",
+								"value1": {
+									"type": "getAbilityDataAsInteger",
+									"dataField": "B"
+								},
+								"value2": {
+									"type": "rawInteger",
+									"value": 8
+								}
+							}
+						},
+						"requiresPayment": {
+							"type": "i2b",
+							"value": {
+								"type": "i&",
+								"value1": {
+									"type": "getAbilityDataAsInteger",
+									"dataField": "B"
+								},
+								"value2": {
+									"type": "rawInteger",
+									"value": 16
+								}
+							}
+						},
+						"altitudeAdjustmentDelay": {
+							"type": "getAbilityCastTime"
+						},
+						"altitudeAdjustmentTime": {
+							"type": "getAbilityDataAsFloat",
+							"dataField": "C"
+						},
+						"landingDelayTime": {
+							"type": "getAbilityDataAsFloat",
+							"dataField": "D"
+						},
+						"transformTime": {
+							"type": "getAbilityDuration"
+						},
+						"duration": {
+							"type": "getAbilityHeroDuration"
+						},
+						"buffId": {
+							"type": "getWar3IDFromString",
+							"id": "Bphx"
+						},
+						"onTransformActions": [{
+							"type": "runReuseAction",
+							"name": {
+								"type": "rawString",
+								"value": "onTransform"
+							}
+						}],
+						"onUntransformActions": [{
+								"type": "runReuseAction",
+								"name": {
+									"type": "rawString",
+									"value": "onUnTransform"
+								}
+							},{
+								"type": "runReuseAction",
+								"name": {
+									"type": "rawString",
+									"value": "clearBaseType"
+								}
+						}]
+				}]
+		}],
+		"onAddAbility": [{
+			"type": "addDeathReplacementEffect",
+			"target": {
+				"type": "getCastingUnit"
+			},
+			"priority": {
+				"type": "rawPriority",
+				"priority": "PHOENIXREVIVE"
+			},
+			"listener": {
+				"type": "getLastCreatedDeathReplacement"
+			}
+		}],
+		"onRemoveAbility": [{
+			"type": "removeDeathReplacementEffect",
+			"target": {
+				"type": "getCastingUnit"
+			},
+			"priority": {
+				"type": "rawPriority",
+				"priority": "PHOENIXREVIVE"
+			},
+			"listener": {
+				"type": "getLastCreatedDeathReplacement"
+			}
+		}]
+	}]
+}

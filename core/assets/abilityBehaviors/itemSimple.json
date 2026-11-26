@@ -1,0 +1,949 @@
+{
+	"abilityList": [{
+		"ids": [{"id":"AIct", "castId": "itemchangetimeofday"}],
+		"type": "NORMAL_NOTARGET",
+		"onEndCasting": [{
+			"type": "setFalseTimeOfDay",
+			"hour": {
+				"type": "getAbilityDataAsInteger",
+				"dataField": "A"
+			},
+			"minute": {
+				"type": "getAbilityDataAsInteger",
+				"dataField": "B"
+			},
+			"duration": {
+				"type": "getAbilityDuration"
+			}
+		}]
+	},{
+		"ids": [{"id":"AItb", "castId": "itemdustofappearance"}],
+		"type": "NORMAL_NOTARGET",
+		"onEndCasting": [{
+				"type": "createTemporarySpellEffectOnUnit",
+				"target": {
+					"type": "getCastingUnit"
+				},
+				"id": {
+					"type": "getAlias"
+				},
+				"effectType": "CASTER"
+			},{
+				"type": "createStateModBuff",
+				"buffType": "DETECTED",
+				"value": {
+					"type": "createDetectedData",
+					"detectionLevel": {
+						"type": "detectionDropdownConversion",
+						"value": {
+							"type": "getAbilityDataAsInteger",
+							"dataField": "A"
+						}
+					},
+					"playerDetectedData": {
+						"type": "playerToStateModValue",
+						"player": {
+							"type": "getOwnerOfUnit",
+							"unit": {
+								"type": "getCastingUnit"
+							}
+						}
+					}
+				}
+			},{
+				"type": "storeValueLocally",
+				"key": {
+					"type": "rawString",
+					"value": "detected"
+				},
+				"valueToStore": {
+					"type": "getLastCreatedStateModBuff"
+				}
+			},{
+				"type": "iterateUnitsInRangeOfUnitMatchingCondition",
+				"originUnit": {
+					"type": "getCastingUnit"
+				},
+				"range": {
+					"type": "getAbilityArea"
+				},
+				"condition": {
+					"type": "isUnitValidTarget",
+					"target": {
+						"type": "getMatchingUnit"
+					}
+				},
+				"iterationActions": [{
+						"type": "createTimedBuff",
+						"buffId": {
+							"type": "getFirstBuffId"
+						},
+						"duration": {
+							"type": "getAbilityDuration",
+							"target": {
+								"type": "getEnumUnit"
+							}
+						},
+						"positive": {
+							"type": "rawBoolean",
+							"value": "false"
+						},
+						"dispellable": {
+							"type": "rawBoolean",
+							"value": "false"
+						},
+						"stacks": {
+							"type": "rawBoolean",
+							"value": "true"
+						},
+						"visibilityGroup": {
+							"type": "id2s",
+							"value": {
+								"type": "getAlias"
+							}
+						},
+						"stateMods": [{
+							"type": "getStoredStateModBuffByKey",
+							"key": {
+								"type": "rawString",
+								"value": "detected"
+							}
+						}]
+					},{
+						"type": "addBuff",
+						"target": {
+							"type": "getEnumUnit"
+						},
+						"buff": {
+							"type": "getLastCreatedBuff"
+						}
+				}]
+		}]
+	},{
+		"ids": [{"id":"AIrg", "castId": "itemregeneration"}],
+		"type": "NORMAL_FLEXTARGET",
+		"overrideFields": {
+			"universalSpell": {
+				"type": "rawBoolean",
+				"value": "true"
+			}
+		},
+		"specialFields": {
+			"targetedSpell": [{
+				"type": "not",
+				"condition": {
+					"type": "bool",
+					"bool": {
+						"type": "getAbilityDataAsBoolean",
+						"dataField": "D"
+					}
+				}
+			}]
+		},
+		"reuseActions": {
+			"doUnitEffect": [{
+					"type": "createTimedTickingPausedBuff",
+					"buffId": {
+						"type": "inlineConditionID",
+						"condition": {
+							"type": "f=0",
+							"value": {
+								"type": "getAbilityDataAsFloat",
+								"dataField": "B"
+							}
+						},
+						"pass": {
+							"type": "getBuffIdAtOrFirst",
+							"index": 1
+						},
+						"fail": {
+							"type": "inlineConditionID",
+							"condition": {
+								"type": "f=0",
+								"value": {
+									"type": "getAbilityDataAsFloat",
+									"dataField": "A"
+								}
+							},
+							"pass": {
+								"type": "getBuffIdAtOrFirst",
+								"index": 2
+							},
+							"fail": {
+								"type": "getFirstBuffId"
+							}
+						}
+					},
+					"duration": {
+						"type": "getAbilityDuration",
+						"target": {
+							"type": "argumentUnit",
+							"name": {
+								"type": "rawString",
+								"value": "effectUnit"
+							}
+						}
+					},
+					"dispellable": {
+						"type": "reuseBoolean",
+						"name": {
+							"type": "rawString",
+							"value": "isMagic"
+						}
+					},
+					"onAddActions": [{
+							"type": "storeValueLocally",
+							"key": {
+								"type": "rawString",
+								"value": "hpPerSec"
+							},
+							"valueToStore": {
+								"type": "f/",
+								"value1": {
+									"type": "getAbilityDataAsFloat",
+									"dataField": "A"
+								},
+								"value2": {
+									"type": "getAbilityDuration",
+									"target": {
+										"type": "getBuffedUnit"
+									}
+								}
+							}
+						},{
+							"type": "storeValueLocally",
+							"key": {
+								"type": "rawString",
+								"value": "mpPerSec"
+							},
+							"valueToStore": {
+								"type": "f/",
+								"value1": {
+									"type": "getAbilityDataAsFloat",
+									"dataField": "B"
+								},
+								"value2": {
+									"type": "getAbilityDuration",
+									"target": {
+										"type": "getBuffedUnit"
+									}
+								}
+							}
+					}],
+					"onTickActions": [{
+							"type": "periodicExecute",
+							"periodicActions": [{
+									"type": "heal",
+									"target": {
+										"type": "getBuffedUnit"
+									},
+									"amount": {
+										"type": "getStoredFloatByKey",
+										"key": {
+											"type": "rawString",
+											"value": "hpPerSec"
+										}
+									}
+								},{
+									"type": "addMp",
+									"target": {
+										"type": "getBuffedUnit"
+									},
+									"amount": {
+										"type": "getStoredFloatByKey",
+										"key": {
+											"type": "rawString",
+											"value": "mpPerSec"
+										}
+									}
+							}],
+							"delaySeconds": {
+								"type": "rawFloat",
+								"value": 1
+							},
+							"unique": {
+								"type": "getUnitHandleAsString",
+								"unit": {
+									"type": "getBuffedUnit"
+								}
+							}
+					}],
+					"onRemoveActions": [{
+						"type": "runSubroutine",
+						"name": {
+							"type": "rawString",
+							"value": "onRemoveActions"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "true"
+						}
+						
+					}]
+				},{
+					"type": "addNonStackingDisplayBuff",
+					"target": {
+						"type": "argumentUnit",
+						"name": {
+							"type": "rawString",
+							"value": "effectUnit"
+						}
+					},
+					"buff": {
+						"type": "getLastCreatedBuff"
+					},
+					"key": {
+						"type": "getCodeAsString"
+					}
+				},{
+					"type": "storeValueLocally",
+					"key": {
+						"type": "argumentString",
+						"name": {
+							"type": "rawString",
+							"value": "regenBuffKey"
+						}
+					},
+					"valueToStore": {
+						"type": "getLastCreatedBuff"
+					}
+				},{
+					"type": "if",
+					"condition": {
+						"type": "bool",
+						"bool": {
+							"type": "getAbilityDataAsBoolean",
+							"dataField": "E"
+						}
+					},
+					"thenActions": [{
+								"type": "storeValueLocally",
+								"key": {
+									"type": "catStrings",
+									"stringList": [{
+										"type": "rawString",
+										"value": "regenKeyOf"
+									},{
+										"type": "getUnitHandleAsString",
+										"unit": {
+											"type": "argumentUnit",
+											"name": {
+												"type": "rawString",
+												"value": "effectUnit"
+											}
+										}
+									}]
+								},
+								"valueToStore": {
+									"type": "argumentString",
+									"name": {
+										"type": "rawString",
+										"value": "regenBuffKey"
+									}
+								}
+							},{
+								"type": "storeValueLocally",
+								"key": {
+									"type": "catStrings",
+									"stringList": [{
+										"type": "rawString",
+										"value": "breakKeyOf"
+									},{
+										"type": "getUnitHandleAsString",
+										"unit": {
+											"type": "argumentUnit",
+											"name": {
+												"type": "rawString",
+												"value": "effectUnit"
+											}
+										}
+									}]
+								},
+								"valueToStore": {
+									"type": "argumentString",
+									"name": {
+										"type": "rawString",
+										"value": "breakHealKey"
+									}
+								}
+							},{
+							"type": "createDamageTakenListener",
+							"actions": [{
+									"type": "removeDamageTakenListener",
+									"targetUnit": {
+										"type": "getListenerUnit"
+									},
+									"listener": {
+										"type": "getStoredDamageTakenListenerByKey",
+										"key": {
+											"type": "getStoredStringByKey",
+											"key": {
+												"type": "catStrings",
+												"stringList": [{
+													"type": "rawString",
+													"value": "breakKeyOf"
+												},{
+													"type": "getUnitHandleAsString",
+													"unit": {
+														"type": "getListenerUnit"
+													}
+												}]
+											}
+										}
+									}
+								
+								},{
+									"type": "removeBuff",
+									"target": {
+										"type": "getListenerUnit"
+									},
+									"buff": {
+										"type": "getStoredBuffByKey",
+										"key": {
+											"type": "getStoredStringByKey",
+											"key": {
+												"type": "catStrings",
+												"stringList": [{
+													"type": "rawString",
+													"value": "regenKeyOf"
+												},{
+													"type": "getUnitHandleAsString",
+													"unit": {
+														"type": "getListenerUnit"
+													}
+												}]
+											}
+										}
+									}
+							}]
+						},{
+							"type": "addDamageTakenListener",
+							"targetUnit": {
+								"type": "argumentUnit",
+								"name": {
+									"type": "rawString",
+									"value": "effectUnit"
+								}
+							},
+							"listener": {
+								"type": "getLastCreatedDamageTakenListener"
+							}
+						},{
+							"type": "storeValueLocally",
+							"key": {
+								"type": "argumentString",
+								"name": {
+									"type": "rawString",
+									"value": "breakHealKey"
+								}
+							},
+							"valueToStore": {
+								"type": "getLastCreatedDamageTakenListener"
+							}
+					}],
+					"elseActions": []
+				}
+			]
+		},
+		"reuseCallbacks": {
+			"isMagic": {
+				"type": "rawBoolean",
+				"value": "false"
+			},
+			"isMax": {
+					"type": "or",
+					"conditions": [
+						{
+							"type": "and",
+							"conditions": [
+								{
+									"type": "f!=0",
+									"value": {
+										"type": "getAbilityDataAsFloat",
+										"dataField": "A"
+									}
+								},
+								{
+									"type": "or",
+									"conditions": [
+										{
+											"type": "not",
+											"condition": {
+												"type": "isUnitMaxHp",
+												"unit": {
+													"type": "argumentUnit",
+													"name": {
+														"type": "rawString",
+														"value": "checkUnit"
+													}
+												}
+											}
+										},
+										{
+											"type": "setCantUseReasonOnFailure",
+											"condition": {
+												"type": "iOdd",
+												"value": {
+													"type": "getAbilityDataAsInteger",
+													"dataField": "C"
+												}
+											},
+											"reason": "ALREADY_AT_FULL_HEALTH"
+										}
+									]
+								}
+							]
+						},
+						{
+							"type": "and",
+							"conditions": [
+								{
+									"type": "f!=0",
+									"value": {
+										"type": "getAbilityDataAsFloat",
+										"dataField": "B"
+									}
+								},
+								{
+									"type": "or",
+									"conditions": [
+										{
+											"type": "not",
+											"condition": {
+												"type": "isUnitMaxMp",
+												"unit": {
+													"type": "argumentUnit",
+													"name": {
+														"type": "rawString",
+														"value": "checkUnit"
+													}
+												}
+											}
+										},
+										{
+											"type": "setCantUseReasonOnFailure",
+											"condition": {
+												"type": "i>",
+												"value1": {
+													"type": "getAbilityDataAsInteger",
+													"dataField": "C"
+												},
+												"value2": {
+													"type": "rawInteger",
+													"value": 1
+												}
+											},
+											"reason": "ALREADY_AT_FULL_MANA"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+		},
+		"extraCastConditions": [{
+			"type": "or",
+			"conditions": [{
+				"type": "isFlexAbilityTargeted"
+			},{
+				"type": "or",
+				"conditions": [{
+					"type": "f!=0",
+					"value": {
+						"type": "getAbilityArea"
+					}
+				},{
+					"type": "reuseBooleanWithArguments",
+					"name": {
+						"type": "rawString",
+						"value": "isMax"
+					},
+					"arguments": {
+						"checkUnit": {
+							"type": "getCastingUnit"
+						}
+					}
+				}]
+			}]
+		}],
+		"extraTargetConditions": [{
+			"type": "reuseBooleanWithArguments",
+			"name": {
+				"type": "rawString",
+				"value": "isMax"
+			},
+			"arguments": {
+				"checkUnit": {
+					"type": "getAbilityTargetedUnit"
+				}
+			}
+		}],
+		"onEndCasting": [{
+			"type": "if",
+			"condition": {
+				"type": "isFlexAbilityTargeted"
+			},
+			"thenActions": [{
+				"type": "checkAbilityEffectReaction",
+				"target": {
+					"type": "getAbilityTargetedUnit"
+				},
+				"onHitActions": [{
+						"type": "createSubroutine",
+						"name": {
+							"type": "rawString",
+							"value": "onRemoveActions"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "true"
+						},
+						"actions": [{
+							"type": "cleanUpCastInstance"
+						}]
+					},{
+						"type": "runReuseActionWithArguments",
+						"name": {
+							"type": "rawString",
+							"value": "doUnitEffect"
+						},
+						"arguments": {
+							"effectUnit": {
+								"type": "getAbilityTargetedUnit"
+							},
+							"regenBuffKey": {
+								"type": "rawString",
+								"value": "regenBuff"
+							},
+							"breakHealKey": {
+								"type": "rawString",
+								"value": "breakHeal"
+							}
+						}
+				}],
+					"elseActions": []
+			}],
+			"elseActions": [{
+				"type": "if",
+				"condition": {
+					"type": "f>",
+					"value1": {
+						"type": "getAbilityArea"
+					},
+					"value2": {
+						"type": "rawFloat",
+						"value": 0
+					}
+				},
+				"thenActions": [{
+						"type": "iterateUnitsInRangeOfUnitMatchingCondition",
+						"condition": {
+							"type": "isUnitValidTarget",
+							"target": {
+								"type": "getMatchingUnit"
+							}
+						},
+						"iterationActions": [{
+							"type": "if",
+							"condition": {
+								"type": "reuseBooleanWithArguments",
+								"name": {
+									"type": "rawString",
+									"value": "isMax"
+								},
+								"arguments": {
+									"checkUnit": {
+										"type": "getEnumUnit"
+									}
+								}
+							},
+							"thenActions": [{
+								"type": "runReuseActionWithArguments",
+								"name": {
+									"type": "rawString",
+									"value": "doUnitEffect"
+								},
+								"arguments": {
+									"effectUnit": {
+										"type": "getEnumUnit"
+									},
+									"regenBuffKey": {
+										"type": "catStrings",
+										"stringList": [{
+											"type": "rawString",
+											"value": "regenBuff"
+										},{
+											"type": "getUnitHandleAsString",
+											"unit": {
+												"type": "getEnumUnit"
+											}
+										}]
+									},
+									"breakHealKey": {
+										"type": "catStrings",
+										"stringList": [{
+											"type": "rawString",
+											"value": "breakHeal"
+										},{
+											"type": "getUnitHandleAsString",
+											"unit": {
+												"type": "getEnumUnit"
+											}
+										}]
+									}
+								}
+							}],
+							"elseActions": []
+						}],
+						"originUnit": {
+							"type": "getCastingUnit"
+						},
+						"range": {
+							"type": "getAbilityArea"
+						}
+					},{
+						"type": "createTimer",
+						"timeout": {
+							"type": "f+",
+							"value1": {
+								"type": "fMax",
+								"value1": {
+									"type": "getAbilityDuration"
+								},
+								"value2": {
+									"type": "getAbilityHeroDuration"
+								}
+							},
+							"value2": {
+								"type": "rawFloat",
+								"value": 1
+							}
+						},
+						"actions": [{
+								"type": "cleanUpCastInstance"
+						}]
+				}],
+				"elseActions": [{
+						"type": "createSubroutine",
+						"name": {
+							"type": "rawString",
+							"value": "onRemoveActions"
+						},
+						"instanceValue": {
+							"type": "rawBoolean",
+							"value": "true"
+						},
+						"actions": [{
+							"type": "cleanUpCastInstance"
+						}]
+					},{
+						"type": "runReuseActionWithArguments",
+						"name": {
+							"type": "rawString",
+							"value": "doUnitEffect"
+						},
+						"arguments": {
+							"effectUnit": {
+								"type": "getCastingUnit"
+							},
+							"regenBuffKey": {
+								"type": "rawString",
+								"value": "regenBuff"
+							},
+							"breakHealKey": {
+								"type": "rawString",
+								"value": "breakHeal"
+							}
+						}
+				}]
+			}]
+		}]
+	},{
+		"ids": [
+			{
+				"id": "AIre",
+				"castId": "itemrestore"
+			}
+		],
+		"type": "NORMAL_NOTARGET",
+		"extraCastConditions": [
+			{
+				"type": "or",
+				"conditions": [
+					{
+						"type": "and",
+						"conditions": [
+							{
+								"type": "f!=0",
+								"value": {
+									"type": "getAbilityDataAsFloat",
+									"dataField": "A"
+								}
+							},
+							{
+								"type": "not",
+								"condition": {
+									"type": "isUnitMaxHp",
+									"unit": {
+										"type": "getCastingUnit"
+									}
+								}
+							}
+						]
+					},
+					{
+						"type": "and",
+						"conditions": [
+							{
+								"type": "f!=0",
+								"value": {
+									"type": "getAbilityDataAsFloat",
+									"dataField": "B"
+								}
+							},
+							{
+								"type": "not",
+								"condition": {
+									"type": "isUnitMaxMp",
+									"unit": {
+										"type": "getCastingUnit"
+									}
+								}
+							}
+						]
+					},
+					{
+						"type": "setCantUseReasonOnFailure",
+						"condition": {
+							"type": "rawBoolean",
+							"value": "false"
+						},
+						"reason": "ALREADY_AT_FULL_MANA_AND_HEALTH"
+					}
+				]
+			}
+		],
+		"onEndCasting": [
+			{
+				"type": "createTemporarySpellEffectOnUnit",
+				"target": {
+					"type": "getCastingUnit"
+				},
+				"id": {
+					"type": "getAlias"
+				},
+				"effectType": "TARGET"
+			},
+			{
+				"type": "heal",
+				"target": {
+					"type": "getCastingUnit"
+				},
+				"amount": {
+					"type": "getAbilityDataAsFloat",
+					"dataField": "A"
+				}
+			},
+			{
+				"type": "addMp",
+				"target": {
+					"type": "getCastingUnit"
+				},
+				"amount": {
+					"type": "getAbilityDataAsFloat",
+					"dataField": "B"
+				}
+			}
+		]
+	},{
+		"ids": [
+			{
+				"id": "AIvu",
+				"castId": "iteminvulnerabilitypotion"
+			}
+		],
+		"type": "NORMAL_NOTARGET",
+		"onEndCasting": [
+			{
+				"type": "createTemporarySpellEffectOnUnit",
+				"target": {
+					"type": "getCastingUnit"
+				},
+				"id": {
+					"type": "getAlias"
+				},
+				"effectType": "TARGET"
+			},
+			{
+				"type": "createStateModBuff",
+				"buffType": "INVULNERABLE"
+			},
+			{
+				"type": "createTimedBuff",
+				"buffId": {
+					"type": "getFirstBuffId"
+				},
+				"magic": {
+					"type": "rawBoolean",
+					"value": "false"
+				},
+				"duration": {
+					"type": "getAbilityDuration",
+					"target": {
+						"type": "getCastingUnit"
+					}
+				},
+				"stateMods": [
+					{
+						"type": "getLastCreatedStateModBuff"
+					}
+				]
+			},
+			{
+				"type": "addBuff",
+				"target": {
+					"type": "getCastingUnit"
+				},
+				"buff": {
+					"type": "getLastCreatedBuff"
+				}
+			}
+		]
+	},{
+		"ids": [
+			{
+				"id": "AIrv",
+				"castId": "itemrevealmap"
+			}
+		],
+		"type": "NORMAL_NOTARGET",
+		"onEndCasting": [
+			{
+				"type": "createLocationVisionModifier",
+				"location": {
+					"type": "getUnitLocation",
+					"unit": {
+						"type": "getCastingUnit"
+					}
+				},
+				"radius": {
+					"type": "rawFloat",
+					"value": 16000
+				},
+				"duration": {
+					"type": "getAbilityDuration",
+					"target": {
+						"type": "getCastingUnit"
+					}
+				},
+				"player": {
+					"type": "getOwnerOfUnit",
+					"unit": {
+						"type": "getCastingUnit"
+					}
+				}
+			}
+		]
+	}]
+}
