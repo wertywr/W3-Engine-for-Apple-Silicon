@@ -347,12 +347,12 @@ public class DesktopLauncher {
 		final List<File> folders = new ArrayList<>();
 		for (int i = 0; i < count; i++) {
 			if ("Folder".equalsIgnoreCase(dataSources.getField(dataSourceKey("Type", i)))) {
-				folders.add(new File(dataSources.getField(dataSourceKey("Path", i))));
+				folders.add(new File(nativePath(dataSources.getField(dataSourceKey("Path", i)))));
 			}
 		}
 		final int defaultCount = defaults.getFieldValue("Count");
 		for (int i = 0; i < defaultCount; i++) {
-			final File folder = new File(defaults.getField(dataSourceKey("Path", i)));
+			final File folder = new File(nativePath(defaults.getField(dataSourceKey("Path", i))));
 			if (!"Folder".equalsIgnoreCase(defaults.getField(dataSourceKey("Type", i))) || folder.isAbsolute()) {
 				continue;
 			}
@@ -371,6 +371,11 @@ public class DesktopLauncher {
 
 	private static String dataSourceKey(final String prefix, final int index) {
 		return String.format(Locale.ROOT, "%s%02d", prefix, index);
+	}
+
+	/** The shipped ini uses Windows separators; translate them before asking the host filesystem for the folder. */
+	private static String nativePath(final String path) {
+		return File.separatorChar == '\\' ? path : path.replace('\\', '/');
 	}
 
 	private static boolean sameFile(final File a, final File b) {
