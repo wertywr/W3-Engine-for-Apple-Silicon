@@ -19,6 +19,7 @@ import com.etheller.warsmash.viewer5.Texture;
  */
 public class WebGL {
 	private static final Pattern DESKTOP_VERSION = Pattern.compile("^\\s*#version\\s+(\\d+)[^\\n]*\\n");
+	private static final Pattern ANY_VERSION = Pattern.compile("^\\s*#version\\s+\\d+[^\\n]*\\r?\\n");
 	// Shared snippets such as the light system use texture2D in both GLSL 1.x and
 	// 3.x shaders; ES 3.00 only has texture.
 	private static final String ES3_SAMPLER_PRECISION = "precision highp sampler2DArray;\nprecision highp usampler2D;\n"
@@ -116,6 +117,12 @@ public class WebGL {
 			vertexSrc = adaptToGLES(vertexSrc);
 			fragmentSrc = adaptToGLES(fragmentSrc);
 		}
+		else if (Gdx.gl32 != null) {
+			// macOS only offers a 3.2 core profile. Older GLSL 1.20 shaders need the
+			// compatibility keywords translated; shaders already at 3.30 core are left alone.
+			vertexSrc = adaptToGL3Core(vertexSrc, false);
+			fragmentSrc = adaptToGL3Core(fragmentSrc, true);
+		}
 		else {
 			vertexSrc = vertexSrc.replace("mediump", "");
 			fragmentSrc = fragmentSrc.replace("mediump", "");
@@ -159,6 +166,13 @@ public class WebGL {
 			body = source.substring(versionMatcher.end());
 		}
 		return header + body;
+	}
+
+	/** The desktop frontend supplies one GLSL 3.30 header for every shader; drop any older one here. */
+	private static String adaptToGL3Core(final String source, final boolean fragment) {
+		final Matcher versionMatcher = ANY_VERSION.matcher(source);
+		final String body = versionMatcher.find() ? source.substring(versionMatcher.end()) : source;
+		return body.replace("mediump", "");
 	}
 
 	public void enableVertexAttribs(final int start, final int end) {

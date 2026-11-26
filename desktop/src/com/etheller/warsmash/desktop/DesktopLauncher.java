@@ -2,7 +2,7 @@ package com.etheller.warsmash.desktop;
 
 import static org.lwjgl.openal.AL10.AL_ORIENTATION;
 import static org.lwjgl.openal.AL10.AL_POSITION;
-import static org.lwjgl.openal.AL10.alListener;
+import static org.lwjgl.openal.AL10.alListenerfv;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -16,21 +16,21 @@ import java.util.List;
 import java.util.Locale;
 
 import org.lwjgl.BufferUtils;
-import org.lwjgl.openal.AL;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GL32;
 import org.lwjgl.opengl.GL33;
 
+import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.files.FileHandle;
-import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
-import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
-import com.badlogic.gdx.backends.lwjgl.LwjglNativesLoader;
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
+import com.badlogic.gdx.backends.lwjgl3.WarsmashLwjgl3Application;
 import com.badlogic.gdx.utils.TimeUtils;
 import com.etheller.warsmash.viewer5.handlers.w3x.simulation.campaign.CCampaignProgress;
 import com.etheller.warsmash.WarsmashGdxFDFTestRenderScreen;
@@ -70,6 +70,11 @@ import com.etheller.warsmash.viewer5.handlers.w3x.War3MapViewer;
 public class DesktopLauncher {
 	/** Dots per inch of the main display against the 96 that one dp stands for. */
 	private static float screenDensity() {
+		// Initializing AWT while GLFW's async thread owns AppKit hangs on macOS. Only
+		// touch controls use this value, so keep the neutral scale there.
+		if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac")) {
+			return 1f;
+		}
 		try {
 			return Math.max(1f, java.awt.Toolkit.getDefaultToolkit().getScreenResolution() / 96f);
 		}
@@ -80,31 +85,30 @@ public class DesktopLauncher {
 
 	public static void main(final String[] arg) {
 		Log.info("Warsmash engine is starting...");
+		// The launcher needs AWT/Swing folder pickers, which must not initialize on macOS's
+		// first thread. GLFW's async library lets it own another thread instead.
+		if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac")) {
+			Lwjgl3ApplicationConfiguration.useGlfwAsync();
+		}
 		CCampaignProgress.setAllMissionsOpen(Boolean.getBoolean("warsmash.allMissions"));
-		final LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
-		config.useGL30 = true;
+		final Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
+		// macOS exposes a 3.2 core context; the 3.3 features the engine uses come from LWJGL 3.
+		config.setOpenGLEmulation(Lwjgl3ApplicationConfiguration.GLEmulation.GL32, 3, 2);
 		// Looping ambience and the sounds of a battle share the sources; a device that gives fewer keeps what it gives.
-		config.audioDeviceSimultaneousSources = 32;
-		config.gles30ContextMajorVersion = 3;
-		config.gles30ContextMinorVersion = 3;
-//		config.samples = 16;
-//		config.vSyncEnabled = false;
-		config.addIcon("resources/Icon16.png", Files.FileType.Internal);
-		config.addIcon("resources/Icon32.png", Files.FileType.Internal);
-		config.addIcon("resources/Icon64.png", Files.FileType.Internal);
-		config.addIcon("resources/Icon128.png", Files.FileType.Internal);
-//		config.foregroundFPS = 0;
-//		config.backgroundFPS = 0;
-		final DisplayMode desktopDisplayMode = LwjglApplicationConfiguration.getDesktopDisplayMode();
-		config.width = desktopDisplayMode.width;
-		config.height = desktopDisplayMode.height;
-		config.fullscreen = true;
+		config.setAudioConfig(32, 512, 9);
+		config.setWindowIcon(Files.FileType.Internal, "resources/Icon16.png", "resources/Icon32.png",
+				"resources/Icon64.png", "resources/Icon128.png");
+		final DisplayMode desktopDisplayMode = Lwjgl3ApplicationConfiguration.getDisplayMode();
+		config.setFullscreenMode(desktopDisplayMode);
 		// Another preferences folder (engine profiles, launcher choices) instead of .prefs in the user's home, so
 		// automated runs never change the player's own settings.
-		final String preferencesDirectory = System.getProperty("warsmash.prefs");
-		if ((preferencesDirectory != null) && !preferencesDirectory.isEmpty()) {
-			config.preferencesDirectory = new File(preferencesDirectory).getAbsolutePath();
-			config.preferencesFileType = Files.FileType.Absolute;
+		String preferencesDirectory = ".prefs";
+		Files.FileType preferencesFileType = Files.FileType.External;
+		final String requestedPreferences = System.getProperty("warsmash.prefs");
+		if ((requestedPreferences != null) && !requestedPreferences.isEmpty()) {
+			preferencesDirectory = new File(requestedPreferences).getAbsolutePath();
+			preferencesFileType = Files.FileType.Absolute;
+			config.setPreferencesConfig(preferencesDirectory, preferencesFileType);
 		}
 		String fileToLoad = null;
 		String replayToPlay = null;
@@ -118,7 +122,6 @@ public class DesktopLauncher {
 		boolean window = false;
 		for (int argIndex = 0; argIndex < arg.length; argIndex++) {
 			if ("-window".equals(arg[argIndex])) {
-				config.fullscreen = false;
 				window = true;
 			}
 			else if ("-glue".equals(arg[argIndex])) {
@@ -192,11 +195,10 @@ public class DesktopLauncher {
 		// Without a map to load the program opens on its launcher; -glue opens the engine's own menu instead.
 		final boolean showLauncher = !glueMenu && !launcherMode && (fileToLoad == null) && (replayToPlay == null);
 		if (showLauncher) {
-			LauncherWindow.configure(config, window);
+			LauncherWindow.configure(config, window, preferencesDirectory, preferencesFileType);
 		}
 		final WarsmashGdxMultiScreenGame warsmashGdxMultiScreenGame = new WarsmashGdxMultiScreenGame();
 		warsmashGdxMultiScreenGame.setMoviePlayer(new GdxMoviePlayer(new FfmpegMovieDecoders()));
-		new LwjglApplication(warsmashGdxMultiScreenGame, config);
 		final String finalFileToLoad = fileToLoad;
 		final String finalReplayToPlay = replayToPlay;
 		final String finalComputerSlots = computerSlots;
@@ -204,7 +206,7 @@ public class DesktopLauncher {
 		final boolean finalWaitForTap = waitForTap;
 		final boolean finalLauncherMode = launcherMode;
 		final String finalIniPath = iniPath;
-		Gdx.app.postRunnable(new Runnable() {
+		final Runnable startup = new Runnable() {
 			@Override
 			public void run() {
 				if (showLauncher) {
@@ -252,7 +254,42 @@ public class DesktopLauncher {
 					}
 				}
 			}
-		});
+		};
+		// LWJGL 3 runs the GLFW loop on the calling thread, so the screen setup has to happen
+		// from create() rather than in a runnable posted after the application constructor.
+		final ApplicationListener listener = new ApplicationListener() {
+			@Override
+			public void create() {
+				warsmashGdxMultiScreenGame.create();
+				startup.run();
+			}
+
+			@Override
+			public void resize(final int width, final int height) {
+				warsmashGdxMultiScreenGame.resize(width, height);
+			}
+
+			@Override
+			public void render() {
+				warsmashGdxMultiScreenGame.render();
+			}
+
+			@Override
+			public void pause() {
+				warsmashGdxMultiScreenGame.pause();
+			}
+
+			@Override
+			public void resume() {
+				warsmashGdxMultiScreenGame.resume();
+			}
+
+			@Override
+			public void dispose() {
+				warsmashGdxMultiScreenGame.dispose();
+			}
+		};
+		new WarsmashLwjgl3Application(listener, config);
 	}
 
 	public static DataTable loadWarsmashIni(final String iniPath) {
@@ -350,7 +387,13 @@ public class DesktopLauncher {
 	}
 
 	public static void loadExtensions() {
-		LwjglNativesLoader.load();
+		// libGDX does not add a header to its own GLSL 1.00 shaders. macOS only gives us a
+		// 3.2 core profile, so translate the old keywords for every shader, including SpriteBatch's.
+		ShaderProgram.prependVertexCode = "#version 330 core\n"
+				+ "#define attribute in\n#define varying out\n#define texture2D texture\n";
+		ShaderProgram.prependFragmentCode = "#version 330 core\n"
+				+ "#define varying in\n#define texture2D texture\n"
+				+ "out vec4 pc_fragColor;\n#define gl_FragColor pc_fragColor\n";
 		Extensions.angleInstancedArrays = new ANGLEInstancedArrays() {
 			@Override
 			public void glVertexAttribDivisorANGLE(final int index, final int divisor) {
@@ -447,7 +490,7 @@ public class DesktopLauncher {
 			@Override
 			public AudioContext createContext(final boolean world) {
 				Listener listener;
-				if (world && AL.isCreated()) {
+				if (world && OpenALAudio.isCreated()) {
 					listener = new Listener() {
 						private float x;
 						private float y;
@@ -461,7 +504,7 @@ public class DesktopLauncher {
 							position.put(0, x);
 							position.put(1, y);
 							position.put(2, z);
-							alListener(AL_POSITION, position);
+							alListenerfv(AL_POSITION, position);
 						}
 
 						@Override
@@ -488,7 +531,7 @@ public class DesktopLauncher {
 							orientation.put(3, upX);
 							orientation.put(4, upY);
 							orientation.put(5, upZ);
-							alListener(AL_ORIENTATION, orientation);
+							alListenerfv(AL_ORIENTATION, orientation);
 						}
 
 						@Override

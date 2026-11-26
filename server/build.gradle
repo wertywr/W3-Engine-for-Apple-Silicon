@@ -1,6 +1,7 @@
-plugins {
-    id 'org.beryx.runtime' version '2.0.1'
-}
+// The runtime plugin was only used for jlink packaging and is not required to compile
+// or run the server. Removing the plugins DSL block keeps builds working when the
+// Gradle plugin portal is unreachable.
+apply plugin: "application"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17

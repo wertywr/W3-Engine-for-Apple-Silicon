@@ -215,7 +215,13 @@ public final class GameLanguage {
 		if (code.isEmpty() || !module.matches()) {
 			return null;
 		}
-		return module.group(1) + code.toLowerCase(Locale.ROOT) + module.group(3);
+		final String sibling = module.group(1) + code.toLowerCase(Locale.ROOT) + module.group(3);
+		// The data layer's own paths use Windows separators, but a folder chosen on macOS
+		// or Linux has only slashes; keep the separator the caller used.
+		final int colon = path.indexOf(':');
+		final int slash = path.indexOf('/');
+		final boolean windowsPath = path.indexOf('\\') >= 0 || (colon >= 0 && (slash < 0 || colon < slash));
+		return windowsPath ? sibling : sibling.replace('\\', '/');
 	}
 
 	/** The language folder a flat game data folder keeps its other languages in, or null for no language. */

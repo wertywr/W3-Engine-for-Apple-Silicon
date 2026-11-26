@@ -21,7 +21,7 @@ import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.audio.Music;
-import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
+import com.badlogic.gdx.backends.lwjgl3.WarsmashLwjgl3Application;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -418,8 +418,8 @@ public final class LauncherScreen implements Screen, InputProcessor {
 	@Override
 	public void show() {
 		Gdx.input.setInputProcessor(this);
-		if (Gdx.app instanceof LwjglApplication) {
-			((LwjglApplication) Gdx.app).setCloseRequestListener(() -> {
+		if (Gdx.app instanceof WarsmashLwjgl3Application) {
+			WarsmashLwjgl3Application.setCloseRequestListener(() -> {
 				// Closing the window on Home is a plain intention; elsewhere it may be a slip.
 				if ((this.art == null) || ((this.page == Page.HOME) && (this.dialog == Dialog.NONE))) {
 					return true;
@@ -589,8 +589,8 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		if (this.cursor != null) {
 			this.cursor.showArrow();
 		}
-		if (Gdx.app instanceof LwjglApplication) {
-			((LwjglApplication) Gdx.app).setCloseRequestListener(null);
+		if (Gdx.app instanceof WarsmashLwjgl3Application) {
+			WarsmashLwjgl3Application.setCloseRequestListener(null);
 		}
 		LauncherWindow.remember(this.launcherPreferences);
 	}

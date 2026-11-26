@@ -30,7 +30,7 @@ import static org.lwjgl.openal.AL10.alDeleteSources;
 import static org.lwjgl.openal.AL10.alGenSources;
 import static org.lwjgl.openal.AL10.alGetError;
 import static org.lwjgl.openal.AL10.alGetSourcei;
-import static org.lwjgl.openal.AL10.alListener;
+import static org.lwjgl.openal.AL10.alListenerfv;
 import static org.lwjgl.openal.AL10.alSourcePause;
 import static org.lwjgl.openal.AL10.alSourcePlay;
 import static org.lwjgl.openal.AL10.alSourceStop;
@@ -51,13 +51,15 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 import org.lwjgl.BufferUtils;
-import org.lwjgl.LWJGLException;
 import org.lwjgl.openal.AL;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.AL11;
+import org.lwjgl.openal.ALC;
+import org.lwjgl.openal.ALC10;
 
 import com.badlogic.gdx.Audio;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.backends.lwjgl3.audio.Lwjgl3Audio;
 import com.badlogic.gdx.audio.AudioDevice;
 import com.badlogic.gdx.audio.AudioRecorder;
 import com.badlogic.gdx.files.FileHandle;
@@ -74,7 +76,16 @@ import com.etheller.warsmash.util.DataSourceFileHandle;
 import com.etheller.warsmash.util.Log;
 
 /** @author Nathan Sweet */
-public class OpenALAudio implements Audio {
+public class OpenALAudio implements Audio, Lwjgl3Audio {
+	private static volatile boolean alCreated;
+	private long alDevice;
+	private long alContext;
+
+	/** Whether this process still owns an OpenAL device and context. */
+	public static boolean isCreated() {
+		return alCreated;
+	}
+
 	private final int deviceBufferSize;
 	private final int deviceBufferCount;
 	private IntArray idleSources, allSources;
@@ -127,9 +138,21 @@ public class OpenALAudio implements Audio {
 		registerMusic("flac", Flac.Music.class);
 
 		try {
-			AL.create();
+			// ALC loads the library in its static initializer; opening a device and a context
+			// is the part that LWJGL 2 folded into AL.create().
+			this.alDevice = ALC10.alcOpenDevice((java.nio.ByteBuffer) null);
+			if (this.alDevice == 0L) {
+				throw new IllegalStateException("No OpenAL device available");
+			}
+			this.alContext = ALC10.alcCreateContext(this.alDevice, (java.nio.IntBuffer) null);
+			if (this.alContext == 0L) {
+				throw new IllegalStateException("Could not create an OpenAL context");
+			}
+			ALC10.alcMakeContextCurrent(this.alContext);
+			AL.createCapabilities(ALC.createCapabilities(this.alDevice));
+			alCreated = true;
 		}
-		catch (final LWJGLException ex) {
+		catch (final Throwable ex) {
 			this.noDevice = true;
 			Log.error(ex);
 			return;
@@ -149,11 +172,11 @@ public class OpenALAudio implements Audio {
 
 		final FloatBuffer orientation = BufferUtils.createFloatBuffer(6)
 				.put(new float[] { 0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f }).flip();
-		alListener(AL_ORIENTATION, orientation);
+		alListenerfv(AL_ORIENTATION, orientation);
 		final FloatBuffer velocity = BufferUtils.createFloatBuffer(3).put(new float[] { 0.0f, 0.0f, 0.0f }).flip();
-		alListener(AL_VELOCITY, velocity);
+		alListenerfv(AL_VELOCITY, velocity);
 		final FloatBuffer position = BufferUtils.createFloatBuffer(3).put(new float[] { 0.0f, 0.0f, 0.0f }).flip();
-		alListener(AL_POSITION, position);
+		alListenerfv(AL_POSITION, position);
 
 		this.recentSounds = new OpenALSound[simultaneousSources];
 	}
@@ -748,15 +771,16 @@ public class OpenALAudio implements Audio {
 		this.sourceToSoundId.clear();
 		this.soundIdToSource.clear();
 
-		AL.destroy();
-		while (AL.isCreated()) {
-			try {
-				Thread.sleep(10);
-			}
-			catch (final InterruptedException e) {
-				// Shutting down: keep waiting until OpenAL is gone.
-			}
+		if (this.alContext != 0L) {
+			ALC10.alcMakeContextCurrent(0L);
+			ALC10.alcDestroyContext(this.alContext);
+			this.alContext = 0L;
 		}
+		if (this.alDevice != 0L) {
+			ALC10.alcCloseDevice(this.alDevice);
+			this.alDevice = 0L;
+		}
+		alCreated = false;
 	}
 
 	@Override

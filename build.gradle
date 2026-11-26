@@ -9,7 +9,10 @@ buildscript {
         google()
     }
     dependencies {
-        classpath "com.android.tools.build:gradle:9.5.1"
+        // A desktop-only macOS build has no Android SDK and need not resolve AGP at all.
+        if (!gradle.startParameter.projectProperties.containsKey('skipAndroid')) {
+            classpath "com.android.tools.build:gradle:9.5.1"
+        }
     }
 }
 
@@ -55,16 +58,24 @@ project(":desktop") {
         implementation project(":core")
         implementation project(":lua")
         runtimeOnly project(path: ":lua", configuration: "desktopNatives")
-        api "com.badlogicgames.gdx:gdx-backend-lwjgl:$gdxVersion"
+        // LWJGL 2 has no arm64 macOS native, so the desktop client uses LWJGL 3 on every host.
+        api "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
         api "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
         api "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
         api "com.google.guava:guava:$guavaVersion"
         api "org.apache.commons:commons-compress:$commonsCompressVersion"
         api "commons-io:commons-io:$commonsIoVersion"
+        // Native arm64 is resolved from the LWJGL 3 POM, but name the classifier explicitly so a
+        // macOS ARM64 run cannot silently fall back to the x86_64 library.
+        runtimeOnly "org.lwjgl:lwjgl:3.3.3:natives-macos-arm64"
+        runtimeOnly "org.lwjgl:lwjgl-glfw:3.3.3:natives-macos-arm64"
+        runtimeOnly "org.lwjgl:lwjgl-openal:3.3.3:natives-macos-arm64"
+        runtimeOnly "org.lwjgl:lwjgl-opengl:3.3.3:natives-macos-arm64"
         implementation "org.bytedeco:ffmpeg:8.1.2-1.5.14"
-        // The decoder's native libraries only for Windows x64; elsewhere the movies are skipped.
         runtimeOnly "org.bytedeco:ffmpeg:8.1.2-1.5.14:windows-x86_64"
         runtimeOnly "org.bytedeco:javacpp:1.5.14:windows-x86_64"
+        runtimeOnly "org.bytedeco:ffmpeg:8.1.2-1.5.14:macosx-arm64"
+        runtimeOnly "org.bytedeco:javacpp:1.5.14:macosx-arm64"
     }
 }
 

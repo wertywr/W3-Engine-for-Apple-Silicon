@@ -1,1 +1,6 @@
-include 'desktop', 'core', 'server', 'shared', 'fdfparser', 'jassparser', 'android', 'lua'
+include 'desktop', 'core', 'server', 'shared', 'fdfparser', 'jassparser', 'lua'
+// The Android module stays part of the normal build. On a macOS host without an Android SDK,
+// -PskipAndroid lets the desktop build configure without evaluating it.
+if (!hasProperty('skipAndroid')) {
+    include 'android'
+}

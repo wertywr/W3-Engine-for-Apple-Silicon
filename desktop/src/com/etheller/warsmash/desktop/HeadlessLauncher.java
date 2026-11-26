@@ -25,10 +25,10 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
-import com.badlogic.gdx.backends.lwjgl.LwjglFileHandle;
-import com.badlogic.gdx.backends.lwjgl.LwjglFiles;
-import com.badlogic.gdx.backends.lwjgl.LwjglNativesLoader;
-import com.badlogic.gdx.backends.lwjgl.LwjglPreferences;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3FileHandle;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Files;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3NativesLoader;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Preferences;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.graphics.glutils.GLVersion;
@@ -165,7 +165,7 @@ public final class HeadlessLauncher {
 
 	private int run(final String fileToLoad, final String replayToPlay, final String iniPath,
 			final String computerSlots, final int steps) {
-		LwjglNativesLoader.load();
+		Lwjgl3NativesLoader.load();
 		installBackend();
 		com.etheller.warsmash.lan.LanSessions.setNetwork(new DesktopLanNetwork());
 		installExtensions();
@@ -450,12 +450,12 @@ public final class HeadlessLauncher {
 		Preferences found = this.preferences.get(name);
 		if (found == null) {
 			if ((this.preferencesDirectory != null) && !this.preferencesDirectory.isEmpty()) {
-				found = new LwjglPreferences(new LwjglFileHandle(
+				found = new Lwjgl3Preferences(new Lwjgl3FileHandle(
 						new File(new File(this.preferencesDirectory).getAbsoluteFile(), name), Files.FileType.Absolute));
 			}
 			else {
-				found = new LwjglPreferences(
-						new LwjglFileHandle(new File(".prefs/", name), Files.FileType.External));
+				found = new Lwjgl3Preferences(
+						new Lwjgl3FileHandle(new File(".prefs/", name), Files.FileType.External));
 			}
 			this.preferences.put(name, found);
 		}
@@ -515,7 +515,7 @@ public final class HeadlessLauncher {
 		final Input input = (Input) proxy(new Class<?>[] { Input.class }, (p, method, args) -> defaultValue(method));
 		final Clipboard clipboard = (Clipboard) proxy(new Class<?>[] { Clipboard.class },
 				(p, method, args) -> defaultValue(method));
-		final Files files = new LwjglFiles();
+		final Files files = new Lwjgl3Files();
 		final Application application = (Application) proxy(new Class<?>[] { Application.class },
 				(p, method, args) -> {
 					switch (method.getName()) {

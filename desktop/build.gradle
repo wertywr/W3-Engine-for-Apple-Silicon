@@ -1,13 +1,17 @@
-plugins {
-    id 'org.beryx.runtime' version '2.0.1'
-}
+// The runtime plugin used to bring this in, but it is only needed for jlink packaging.
+apply plugin: "application"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
 }
 
-sourceSets.main.java.srcDirs = [ "src/" ]
+sourceSets.main.java {
+    srcDirs = [ "src/" ]
+    // LWJGL 2 frontend and the AWT canvas editor do not exist in the LWJGL 3 desktop client.
+    exclude "com/badlogic/gdx/backends/lwjgl/**"
+    exclude "com/etheller/warsmash/desktop/editor/**"
+}
 sourceSets.test.java.srcDirs = [ "test/" ]
 // The launcher shares its texts with the Android launcher.
 sourceSets.main.resources.srcDirs = [ "../android/res/values" ]
@@ -33,17 +37,11 @@ application {
 	applicationDefaultJvmArgs = []
 }
 
+// On macOS the launcher uses AWT/Swing folder pickers, so GLFW runs on its own thread
+// (see Lwjgl3ApplicationConfiguration.useGlfwAsync() in DesktopLauncher) instead of -XstartOnFirstThread.
+
 task runGame(dependsOn: classes, type: JavaExec) {
     mainClass = project.mainClassName
-    classpath = sourceSets.main.runtimeClasspath
-    standardInput = System.in
-    workingDir = project.assetsDir
-    ignoreExitValue = true
-    args cmdargs.split()
-}
-
-task runViewer(dependsOn: classes, type: JavaExec) {
-    mainClass = "com.etheller.warsmash.desktop.editor.mdx.MdxEditorMain"
     classpath = sourceSets.main.runtimeClasspath
     standardInput = System.in
     workingDir = project.assetsDir
