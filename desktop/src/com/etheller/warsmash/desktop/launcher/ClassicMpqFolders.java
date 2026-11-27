@@ -1,6 +1,9 @@
 package com.etheller.warsmash.desktop.launcher;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -85,6 +88,79 @@ public final class ClassicMpqFolders {
 			section.append("Path").append(id).append("=\"").append(archives.get(i).getAbsolutePath()).append("\"\n");
 		}
 		return section.toString();
+	}
+
+	/**
+	 * The [Emulator] settings a Classic (1.27) install needs. The shipped default ini targets the later 24-player
+	 * patches (MaxPlayers=28). With Classic MPQs that makes the melee UI ask for TeamColor16.blp, which those
+	 * archives do not contain, and the game exits with an exception while a map is loading.
+	 */
+	public static String emulatorSection() {
+		return "[Emulator]\n"
+				+ "// Classic TFT has 12 team colours; 28 is for the 24-player patches.\n"
+				+ "MaxPlayers=16\n"
+				+ "GameVersion=1\n"
+				+ "CatchCursor=1\n"
+				+ "FixFlatFilesTilesetLoading=0\n"
+				+ "EnableMusic=1\n"
+				+ "LoadUnitsFromWorldEditData=0\n"
+				+ "CrashOnIncompatible132Features=0\n"
+				+ "InputHotkeyMode=1\n"
+				+ "AbilityCompatibility=Aloc,ANpa\n";
+	}
+
+	/** The whole engine configuration for a Classic MPQ folder: its data sources and the Classic settings. */
+	public static String configuration(final File folder) {
+		return dataSourcesSection(folder) + "\n" + emulatorSection();
+	}
+
+	/**
+	 * Repairs a user ini written by an earlier build with no [Emulator] section. The engine then fills that whole
+	 * section from warsmash.ini (MaxPlayers=28) and crashes on the first map load. Returns true when rewritten.
+	 */
+	public static boolean ensureClassicSettings(final File userIni) {
+		if ((userIni == null) || !userIni.isFile()) {
+			return false;
+		}
+		try {
+			final List<String> lines = Files.readAllLines(userIni.toPath(), StandardCharsets.UTF_8);
+			boolean mpq = false;
+			boolean classic = false;
+			boolean inEmulator = false;
+			for (final String line : lines) {
+				final String trimmed = line.trim();
+				if (trimmed.startsWith("[")) {
+					inEmulator = trimmed.equalsIgnoreCase("[Emulator]");
+				}
+				if (trimmed.regionMatches(true, 0, "Type00=", 0, "Type00=".length())) {
+					mpq = trimmed.substring("Type00=".length()).trim().equalsIgnoreCase("MPQ");
+				}
+				if (inEmulator && trimmed.regionMatches(true, 0, "MaxPlayers=", 0, "MaxPlayers=".length())) {
+					classic = "16".equals(trimmed.substring("MaxPlayers=".length()).trim());
+				}
+			}
+			if (!mpq || classic) {
+				return false;
+			}
+			final List<String> out = new ArrayList<>();
+			boolean skipping = false;
+			for (final String line : lines) {
+				final String trimmed = line.trim();
+				if (trimmed.startsWith("[")) {
+					skipping = trimmed.equalsIgnoreCase("[Emulator]");
+				}
+				if (!skipping) {
+					out.add(line);
+				}
+			}
+			out.add("");
+			out.addAll(Arrays.asList(emulatorSection().split("\n", -1)));
+			Files.write(userIni.toPath(), out, StandardCharsets.UTF_8);
+			return true;
+		}
+		catch (final IOException e) {
+			return false;
+		}
 	}
 
 	/** The folder to show for an ini whose first source is an MPQ file rather than a directory. */

@@ -274,6 +274,9 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		File chosenFile = new File(givenPath != null ? givenPath : "warsmash.ini");
 		final File user = new File(USER_INI);
 		if ((givenPath == null) && user.isFile()) {
+			// Earlier packaged builds wrote only [DataSources] here. Without an [Emulator] section the engine
+			// inherits MaxPlayers=28 from warsmash.ini and dies on TeamColor16.blp when a map loads.
+			ClassicMpqFolders.ensureClassicSettings(user);
 			chosen = com.etheller.warsmash.desktop.DesktopLauncher.loadWarsmashIni(user.getPath());
 			chosenFile = user;
 		}
@@ -286,7 +289,7 @@ public final class LauncherScreen implements Screen, InputProcessor {
 					&& com.etheller.warsmash.launcher.DataFolderCheck.hasGameData(sources);
 			if (!hasGame && ClassicMpqFolders.isClassic(ClassicMpqFolders.conventionalFolder())) {
 				try {
-					final String section = ClassicMpqFolders.dataSourcesSection(ClassicMpqFolders.conventionalFolder())
+					final String section = ClassicMpqFolders.configuration(ClassicMpqFolders.conventionalFolder())
 							+ "\n" + com.etheller.warsmash.launcher.EngineSettings.ownSections(user);
 					Files.write(user.toPath(), section.getBytes(StandardCharsets.UTF_8));
 					chosen = com.etheller.warsmash.desktop.DesktopLauncher.loadWarsmashIni(user.getPath());
@@ -3883,7 +3886,7 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		try {
 			// The engine's own folders of warsmash.ini are added to these when the file is read.
 			// The player's own settings (graphics, content folder) outlive a change of game data.
-			final String section = ClassicMpqFolders.dataSourcesSection(folder) + "\n"
+			final String section = ClassicMpqFolders.configuration(folder) + "\n"
 					+ EngineSettings.ownSections(new File(USER_INI));
 			Files.write(new File(USER_INI).toPath(), section.getBytes(StandardCharsets.UTF_8));
 		}

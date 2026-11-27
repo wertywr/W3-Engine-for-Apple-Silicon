@@ -41,7 +41,9 @@ echo "==> Copying default assets (no personal data)"
 # default ini at it with a plain relative name, so a packaged launch finds it.
 mkdir -p "$APP/Contents/Resources/engine/engine-resources"
 cp -R "$ROOT/resources/." "$APP/Contents/Resources/engine/engine-resources/"
-sed 's|Path01="\.\.\\..\\resources"|Path01="engine-resources"|; s/^Path02="\."$/Path02="."/' \
+# The default ini targets the later 24-player patches (MaxPlayers=28). This app only reads Classic 1.27 MPQs,
+# whose archives have no TeamColor16.blp: falling back to 28 crashes the game while a map loads.
+sed 's|Path01="\.\.\\..\\resources"|Path01="engine-resources"|; s/^Path02="\."$/Path02="."/; s/^MaxPlayers=28$/MaxPlayers=16/' \
   "$ASSETS/warsmash.ini" > "$APP/Contents/Resources/engine/warsmash.ini"
 # A clean user ini with no data sources yet: the launcher asks for the player's
 # own game folder on first run and fills DataSources in. Classic TFT settings
