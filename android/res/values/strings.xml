@@ -716,12 +716,4 @@ Android will not install the release over this copy, because it is signed with a
     <string name="update_error_not_apk">The downloaded file is not a usable APK.</string>
     <string name="map_folder_reign">Reign of Chaos</string>
     <string name="map_folder_frozen">Frozen Throne</string>
-    <string name="welcome_title">W3 Engine for Apple Silicon</string>
-    <string name="welcome_intro">This launcher runs Warcraft III from your own installed game files. It carries no game data itself; use only files you legally own.</string>
-    <string name="welcome_nodata">Put your Classic MPQ files into the "Warcraft III" folder in the launcher's data directory, or choose the game folder below. Once the game is detected, Start Game begins.</string>
-    <string name="welcome_data">Game folder: %1$s</string>
-    <string name="welcome_choose">Choose game folder</string>
-    <string name="welcome_start">Start Game</string>
-    <string name="welcome_language">Language</string>
-    <string name="welcome_credit">Based on nikoltu/W3AndroidEngine · Warsmash engine by Retera · AGPL-3.0</string>
 </resources>

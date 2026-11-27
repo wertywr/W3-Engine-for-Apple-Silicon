@@ -178,6 +178,9 @@ public class DesktopLauncher {
 		if (showLauncher) {
 			LauncherWindow.configure(config, window, preferencesDirectory, preferencesFileType);
 		}
+		else {
+			config.setFullscreenMode(desktopDisplayMode);
+		}
 		final WarsmashGdxMultiScreenGame warsmashGdxMultiScreenGame = new WarsmashGdxMultiScreenGame();
 		warsmashGdxMultiScreenGame.setMoviePlayer(new GdxMoviePlayer(new FfmpegMovieDecoders()));
 		final String finalFileToLoad = fileToLoad;

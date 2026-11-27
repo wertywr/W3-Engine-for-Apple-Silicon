@@ -301,8 +301,6 @@ public class WarsmashGdxMapScreen implements InputProcessor, Screen, TouchTarget
 	@Override
 	public void show() {
 		final long showStart = System.nanoTime();
-		// On macOS the launcher is a window; an actual game takes the whole screen.
-		WarsmashUtils.enterFullscreenForGame();
 		while (!setUpNext()) {
 		}
 		SessionResources.resume(this.sessionResources);

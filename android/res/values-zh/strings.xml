@@ -717,12 +717,4 @@ Android 无法直接在此副本上覆盖安装正式版，因为两者签名密
     <string name="update_error_not_apk">下载的文件不是可用的 APK。</string>
     <string name="map_folder_reign">混乱之治</string>
     <string name="map_folder_frozen">冰封王座</string>
-    <string name="welcome_title">魔兽争霸引擎 · Apple Silicon</string>
-    <string name="welcome_intro">本启动器调用你自己安装的《魔兽争霸 III》游戏文件来运行游戏。程序本身不包含任何游戏资源，请仅使用你合法拥有的游戏文件。</string>
-    <string name="welcome_nodata">把经典版 MPQ 文件放入程序数据目录下的 Warcraft III 文件夹，或在下方选择游戏所在文件夹。检测到游戏本体后，点击“启动游戏”即可开始。</string>
-    <string name="welcome_data">游戏所在文件夹：%1$s</string>
-    <string name="welcome_choose">选择游戏所在文件夹</string>
-    <string name="welcome_start">启动游戏</string>
-    <string name="welcome_language">语言</string>
-    <string name="welcome_credit">基于 nikoltu/W3AndroidEngine（Warsmash 引擎，作者 Retera）二次开发 · 遵循 AGPL-3.0 开源</string>
 </resources>
