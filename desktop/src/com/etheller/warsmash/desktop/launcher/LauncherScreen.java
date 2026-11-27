@@ -4800,6 +4800,13 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		// The game reads the data the launcher has open rather than opening it again beside it.
 		this.menuScreen.setGameData(this.data);
 		request.prepare(this.menuScreen);
+		// LaunchRequest.prepare() turns on "tap to continue after loading" for single player games.
+		// That is an Android touch convention: MenuUI.touchDown/touchUp swallow the whole click while
+		// the loading screen waits, which on a desktop mouse eats the first click on the map setup
+		// screen (race and computer difficulty popups appeared completely dead). The desktop frontend
+		// has a real mouse, so the map starts as soon as loading finishes and no click is consumed.
+		// Android calls prepare() from AndroidLauncher and keeps its own touch behaviour.
+		this.menuScreen.setWaitForTap(false);
 		this.menuScreen.setGameEndListener(result -> Gdx.app.postRunnable(() -> gameEnded(result)));
 		this.menuScreen.whenLoaded(menu -> {
 			if (!request.start(menu)) {

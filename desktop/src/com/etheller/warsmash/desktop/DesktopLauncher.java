@@ -145,15 +145,17 @@ public class DesktopLauncher {
 		if (!noLogs) {
 			new File("Logs").mkdir();
 			try {
+				// Flush each line: the buffered default kept diagnostics (and crash context) in memory
+				// until the buffer filled or the process died, which made short-lived issues look silent.
 				System.setOut(new PrintStream(
-						new FileOutputStream(new File("Logs/" + System.currentTimeMillis() + ".out.log"))));
+						new FileOutputStream(new File("Logs/" + System.currentTimeMillis() + ".out.log")), true));
 			}
 			catch (final FileNotFoundException e) {
 				Log.error(e);
 			}
 			try {
 				System.setErr(new PrintStream(
-						new FileOutputStream(new File("Logs/" + System.currentTimeMillis() + ".err.log"))));
+						new FileOutputStream(new File("Logs/" + System.currentTimeMillis() + ".err.log")), true));
 			}
 			catch (final FileNotFoundException e) {
 				Log.error(e);

@@ -90,6 +90,8 @@ final class Gui {
 	private float menuText;
 	private IntConsumer menuChosen;
 	private int menuScroll;
+	/** True on the frame a menu opens: the click that opened it must not also dismiss it. */
+	private boolean menuOpenedThisFrame;
 
 	/** The text field that takes the keys. */
 	Object focus;
@@ -149,6 +151,7 @@ final class Gui {
 		this.batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 		this.batch.begin();
 		this.layer = 0;
+		this.menuOpenedThisFrame = false;
 		this.hoverId = null;
 		this.tooltip = null;
 		this.topLayer = this.menuId != null ? 99 : this.topLayer;
@@ -1006,6 +1009,9 @@ final class Gui {
 			final IntConsumer chosen) {
 		final int state = enabled ? hit(id, x, y, w, h) : 0;
 		final boolean open = Objects.equals(this.menuId, id);
+		// An open menu raises topLayer, so the button itself stops receiving hit(). Keep it
+		// clickable so a second click can close the list instead of doing nothing.
+		final boolean buttonReleased = this.justReleased && inside(this.mouseX, this.mouseY, x, y, w, h);
 		drawButton(x, y, w, h, !enabled ? TONE_OFF : open ? TONE_DOWN : TONE_NORMAL);
 		if ((state & HOVER) != 0) {
 			additive(true);
@@ -1037,12 +1043,13 @@ final class Gui {
 				: enabled || !this.art.has(SkinArt.CHEVRON_DOWN_DISABLED) ? SkinArt.CHEVRON_DOWN
 					: SkinArt.CHEVRON_DOWN_DISABLED),
 			(x + w) - rim - (arrow * 1.25f), y + ((h - arrow) / 2), arrow, arrow, enabled || chevron ? 1 : 0.5f);
-		if ((state & CLICK) != 0) {
+		if (((state & CLICK) != 0) || (open && buttonReleased)) {
 			if (open) {
 				this.menuId = null;
 			}
 			else {
 				this.menuId = id;
+				this.menuOpenedThisFrame = true;
 				this.menuItems = items;
 				this.menuColours = swatches;
 				this.menuSelected = selected;
@@ -1069,6 +1076,7 @@ final class Gui {
 		}
 		final float edge = this.b.tablet ? 14 : 8;
 		this.menuId = id;
+		this.menuOpenedThisFrame = true;
 		this.menuItems = items;
 		this.menuColours = null;
 		this.menuSelected = -1;
@@ -1180,8 +1188,10 @@ final class Gui {
 			this.menuId = null;
 			chosen.accept(chosenItem);
 		}
-		else if (!clickedInside && (this.justReleased || this.rightReleased)
-				&& !inside(this.mouseX, this.mouseY, x, y, w, listH)) {
+		else if (!clickedInside && !this.menuOpenedThisFrame && (this.justReleased || this.rightReleased)
+				&& !inside(this.mouseX, this.mouseY, x, y, w, listH)
+				&& !inside(this.mouseX, this.mouseY, this.menuAt[0], this.menuAt[1], this.menuAt[2],
+						this.menuAt[3])) {
 			this.menuId = null;
 		}
 		this.layer = 0;
