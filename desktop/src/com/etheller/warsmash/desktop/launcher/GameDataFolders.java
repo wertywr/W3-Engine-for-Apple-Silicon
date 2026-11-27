@@ -35,12 +35,11 @@ final class GameDataFolders {
 			}
 		}
 		else if (os.contains("mac")) {
-			candidates.add(new File("/Applications/Warcraft III"));
-			// A Classic install kept as a folder of MPQs, not an app bundle, is common on macOS.
-			final String home = System.getProperty("user.home", "");
-			candidates.add(new File(home, "Downloads/Warcraft3-11hf"));
-			candidates.add(new File(home, "Downloads/Warcraft III"));
-			candidates.add(new File(home, "Games/Warcraft III"));
+			// The packaged macOS app reads game data ONLY from the "Warcraft III" folder inside its
+			// own data directory (see ClassicMpqFolders.conventionalFolder). Guessing other places
+			// (Downloads, /Applications, ~/Games) made macOS prompt for folder permissions and
+			// silently pulled MPQs from the player's download folder instead of the drop-in folder.
+			return null;
 		}
 		else {
 			final String home = System.getProperty("user.home", "");

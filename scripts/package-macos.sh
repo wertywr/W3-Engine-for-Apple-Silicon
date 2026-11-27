@@ -87,6 +87,7 @@ cat > "$APP/Contents/Resources/engine/Warcraft III/把魔兽争霸MPQ放这里.t
 只放这 4 个即可。不要把 Patch127.mpq、patch.mpq、zhCN.mpq 或 Movies
 文件夹里的动画 MPQ 一起拷进来，它们会覆盖字体和路径导致报错。
 请复制文件本身（合计约 1GB），不要用替身/软链接。
+程序只读取本文件夹，不会到下载目录或其他位置去找游戏文件。
 
 注意：本程序不包含游戏数据，请只使用你自己合法拥有的游戏文件。
 NOTE
@@ -181,7 +182,9 @@ W3 Engine for Apple Silicon —— Mac 原生魔兽争霸 III 启动器
 5. 重新打开 W3AndroidEngine.app：程序自动识别这 4 个 MPQ，
    全屏直接进入简体中文主菜单，无需任何设置或按钮。
 
-没有游戏数据时会停在数据页面，也可以在界面里手动选择 MPQ 所在文件夹。
+程序只会读取上面这个 “Warcraft III” 文件夹里的 MPQ，不会去扫描下载目录、
+“应用程序”或其他任何位置找游戏文件。没有放入文件时会停在数据页面
+（也可以在那里由你自己手动指定另一个文件夹）。
 界面默认为简体中文，可在“选项”里切换语言。
 
 系统要求：Apple Silicon（M1/M2/M3…）Mac，macOS 11 或更高。无需安装 Java。

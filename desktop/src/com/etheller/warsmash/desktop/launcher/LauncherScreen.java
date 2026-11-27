@@ -522,12 +522,10 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		this.gui.text(line, 0, (this.board.height / 2) - 60, this.board.width, 120, this.board.tablet ? 48 : 32,
 				0xFFFCD312, Align.center);
 		if (this.dataFailed) {
-			if (this.gui.button("data", s("options_find_installed"), (this.board.width / 2) - 400,
-					(this.board.height / 2) + 100, 800, 112, 40, Gui.TONE_NORMAL)) {
-				findInstalledGame();
-			}
+			// No automatic hunt through the player's other folders: the only place the app reads
+			// on its own is "Warcraft III" beside its data. Choosing a folder is the player's own act.
 			if (this.gui.button("choose", s("options_change"), (this.board.width / 2) - 400,
-					(this.board.height / 2) + 240, 800, 112, 40, Gui.TONE_NORMAL)) {
+					(this.board.height / 2) + 100, 800, 112, 40, Gui.TONE_NORMAL)) {
 				chooseFolder();
 			}
 		}
@@ -3660,11 +3658,6 @@ public final class LauncherScreen implements Screen, InputProcessor {
 					running.cancelled = true;
 				}
 			}
-			else if (this.gui.button("find", s("options_find_installed"), x + b.labelX + buttonW + (b.tablet ? 32 : 16),
-					y, buttonW, b.buttonH, b.buttonText, Gui.TONE_NORMAL)) {
-				playClick();
-				findInstalledGame();
-			}
 			final String status = running != null ? running.text() : this.dataStatus;
 			if (!status.isEmpty()) {
 				final float statusX = x + b.labelX + (2 * (buttonW + (b.tablet ? 32 : 16)));
@@ -3804,15 +3797,6 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		default:
 			return "game_import_failed";
 		}
-	}
-
-	private void findInstalledGame() {
-		final File found = GameDataFolders.findInstalled();
-		if (found == null) {
-			this.dataStatus = s("options_not_found");
-			return;
-		}
-		useDataFolder(found);
 	}
 
 	private void chooseFolder() {
