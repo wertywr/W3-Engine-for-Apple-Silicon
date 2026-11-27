@@ -272,6 +272,26 @@ public final class LauncherScreen implements Screen, InputProcessor {
 			chosen = com.etheller.warsmash.desktop.DesktopLauncher.loadWarsmashIni(user.getPath());
 			chosenFile = user;
 		}
+		// A packaged app keeps the player's MPQs in a fixed folder. If no game data has been
+		// chosen yet but that folder holds a Classic install, configure it automatically.
+		if (givenPath == null) {
+			final com.etheller.warsmash.units.Element sources = chosen.get("DataSources");
+			final String type = sources == null ? null : sources.getField("Type00");
+			final boolean hasGame = (type != null) && !type.isEmpty()
+					&& com.etheller.warsmash.launcher.DataFolderCheck.hasGameData(sources);
+			if (!hasGame && ClassicMpqFolders.isClassic(ClassicMpqFolders.conventionalFolder())) {
+				try {
+					final String section = ClassicMpqFolders.dataSourcesSection(ClassicMpqFolders.conventionalFolder())
+							+ "\n" + com.etheller.warsmash.launcher.EngineSettings.ownSections(user);
+					Files.write(user.toPath(), section.getBytes(StandardCharsets.UTF_8));
+					chosen = com.etheller.warsmash.desktop.DesktopLauncher.loadWarsmashIni(user.getPath());
+					chosenFile = user;
+				}
+				catch (final IOException e) {
+					LauncherLog.w("Unable to use the MPQ game folder", e);
+				}
+			}
+		}
 		this.ini = chosen;
 		this.iniFile = chosenFile;
 		WarsmashConstants.loadConstants(chosen.get("Emulator"), chosen);
@@ -3535,7 +3555,18 @@ public final class LauncherScreen implements Screen, InputProcessor {
 
 	private boolean installedGame() {
 		final File folder = dataFolder();
-		return (folder != null) && (DataFolderCheck.detect(folder) == DataFolderCheck.Kind.CASC);
+		return (folder != null) && !ClassicMpqFolders.isClassic(folder)
+				&& (DataFolderCheck.detect(folder) == DataFolderCheck.Kind.CASC);
+	}
+
+	/** Whether the engine configuration points at a Classic MPQ folder. */
+	private boolean classicMpq() {
+		final com.etheller.warsmash.units.Element sources = this.ini.get("DataSources");
+		if (sources == null) {
+			return false;
+		}
+		final String type = sources.getField("Type00");
+		return (type != null) && "MPQ".equalsIgnoreCase(type);
 	}
 
 	/** The folder of the engine configuration's first data source. */
@@ -3545,7 +3576,11 @@ public final class LauncherScreen implements Screen, InputProcessor {
 			return null;
 		}
 		final String path = sources.getField("Path00");
-		return (path == null) || path.isEmpty() ? null : new File(path.replace("\"", ""));
+		if ((path == null) || path.isEmpty()) {
+			return null;
+		}
+		// An MPQ data source points at a file; the folder shown in Options is the archive's parent.
+		return ClassicMpqFolders.folderOf(new File(path.replace("\"", "")));
 	}
 
 	private void gameDataRows(final List<Runnable> rows, final float[] rowY, final int[] index, final float x,
@@ -3554,7 +3589,9 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		final boolean casc = installedGame();
 		final DataFolderCheck.Kind kind = casc ? DataFolderCheck.Kind.CASC : DataFolderCheck.Kind.FOLDER;
 		rows.add(infoRow(rowY, index, x, w, controlX, s("options_source"),
-				casc ? s("options_read_only").replace("%1$s", s("options_source_casc")) : s("options_source_folder")));
+				classicMpq() ? "Classic MPQ (WAR3.MPQ)"
+						: casc ? s("options_read_only").replace("%1$s", s("options_source_casc"))
+								: s("options_source_folder")));
 		rows.add(infoRow(rowY, index, x, w, controlX, s("options_folder"),
 				folder == null ? "" : folder.getAbsolutePath()));
 		rows.add(infoRow(rowY, index, x, w, controlX, s("options_version"), dataVersion()));
@@ -3575,7 +3612,8 @@ public final class LauncherScreen implements Screen, InputProcessor {
 					locale.isEmpty() ? s("options_not_stated") : locale, s("options_locale_note")));
 		}
 		if (!casc && (folder != null)) {
-			rows.add(infoRow(rowY, index, x, w, controlX, s("options_files"), filesText(kind, folder)));
+			rows.add(infoRow(rowY, index, x, w, controlX, s("options_files"),
+					classicMpq() ? ClassicMpqFolders.describe(folder) : filesText(kind, folder)));
 		}
 		final List<DataContentCheck.Problem> content = this.dataContent;
 		if (content != null) {
@@ -3811,6 +3849,12 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		}
 		final File located = DataFolderCheck.locate(chosen);
 		final File folder = located != null ? located : chosen;
+		// Classic Warcraft III keeps its data in MPQ archives, which the shared launcher does not
+		// recognise. The desktop port reads them directly; write the engine's MPQ data sources.
+		if (ClassicMpqFolders.isClassic(folder)) {
+			writeMpqDataFolder(folder);
+			return;
+		}
 		final DataFolderCheck.Kind kind = DataFolderCheck.detect(folder);
 		if (kind == DataFolderCheck.Kind.NONE) {
 			final List<File> packages = DataPackage.packagesIn(chosen);
@@ -3833,6 +3877,24 @@ public final class LauncherScreen implements Screen, InputProcessor {
 			// The engine's own folders of warsmash.ini are added to these when the file is read.
 			// The player's own settings (graphics, content folder) outlive a change of game data.
 			final String section = DataFolderCheck.dataSourcesSection(kind, folder) + "\n"
+					+ EngineSettings.ownSections(new File(USER_INI));
+			Files.write(new File(USER_INI).toPath(), section.getBytes(StandardCharsets.UTF_8));
+		}
+		catch (final IOException e) {
+			LauncherLog.w("Unable to write the engine configuration", e);
+			this.dataStatus = s("data_folder_write_failed");
+			return;
+		}
+		this.dataStatus = "";
+		reopen(com.etheller.warsmash.desktop.DesktopLauncher.loadWarsmashIni(USER_INI), new File(USER_INI));
+	}
+
+	/** Writes the engine configuration for a Classic MPQ folder and reads the data again from it. */
+	private void writeMpqDataFolder(final File folder) {
+		try {
+			// The engine's own folders of warsmash.ini are added to these when the file is read.
+			// The player's own settings (graphics, content folder) outlive a change of game data.
+			final String section = ClassicMpqFolders.dataSourcesSection(folder) + "\n"
 					+ EngineSettings.ownSections(new File(USER_INI));
 			Files.write(new File(USER_INI).toPath(), section.getBytes(StandardCharsets.UTF_8));
 		}

@@ -36,6 +36,11 @@ final class GameDataFolders {
 		}
 		else if (os.contains("mac")) {
 			candidates.add(new File("/Applications/Warcraft III"));
+			// A Classic install kept as a folder of MPQs, not an app bundle, is common on macOS.
+			final String home = System.getProperty("user.home", "");
+			candidates.add(new File(home, "Downloads/Warcraft3-11hf"));
+			candidates.add(new File(home, "Downloads/Warcraft III"));
+			candidates.add(new File(home, "Games/Warcraft III"));
 		}
 		else {
 			final String home = System.getProperty("user.home", "");
@@ -45,6 +50,10 @@ final class GameDataFolders {
 		}
 		for (final File candidate : candidates) {
 			if (candidate.isDirectory()) {
+				// A Classic install is a folder of MPQs, which the shared game-data check does not know.
+				if (ClassicMpqFolders.isClassic(candidate)) {
+					return candidate;
+				}
 				final File located = DataFolderCheck.locate(candidate);
 				final File folder = located != null ? located : candidate;
 				if (DataFolderCheck.detect(folder) != DataFolderCheck.Kind.NONE) {
