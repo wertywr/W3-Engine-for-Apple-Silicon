@@ -1,11 +1,19 @@
 ![Warsmash Reforged](docs/images/banner.png)
 
+> [!NOTE]
+> **This repository is a macOS ARM64 (Apple Silicon) port based on
+> [nikoltu/W3AndroidEngine](https://github.com/nikoltu/W3AndroidEngine).** The upstream project and its author
+> nikoltu are the origin of this codebase; the native macOS build, LWJGL3 backend, GLSL compatibility layer and
+> Windows-style input fixes here are a derivative work of that project. See [Credits](#credits) and
+> [Licence and legal notice](#licence-and-legal-notice). The game data is still supplied by you from your own copy
+> of W3; nothing from the game is distributed here.
+
 <p align="center">
-  <b>W3 on Windows and on Android phones and tablets: an engine and a launcher that play from your own copy of the game.</b>
+  <b>W3 on Windows, Apple Silicon macOS and Android phones and tablets: an engine and a launcher that play from your own copy of the game.</b>
 </p>
 
 <p align="center">
-  <img alt="Platform: Windows and Android" src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%208.0%2B-3DDC84?logo=android&logoColor=white">
+  <img alt="Platform: Windows, macOS ARM64 and Android" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20ARM64%20%7C%20Android%208.0%2B-3DDC84?logo=apple&logoColor=white">
   <img alt="Version 0.5.67-hotfix1" src="https://img.shields.io/badge/version-0.5.67--hotfix1-blue">
   <img alt="Licence: AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-orange">
   <img alt="Engine: Warsmash" src="https://img.shields.io/badge/engine-Warsmash-8a2be2">
@@ -194,7 +202,8 @@ flowchart LR
 |---|---|
 | Windows host, JDK 17, debug APK and Windows build | Tested — this is how every development build is made |
 | Release APK (minified) | Tested — `android:assembleRelease`, then signed with your own key (`zipalign` + `apksigner`) |
-| Linux / macOS host | Not tested |
+| macOS ARM64 (Apple Silicon) host, JDK 17 | Tested — native desktop build, no emulator/Wine/VM; see below |
+| Linux host | Not tested |
 
 **Android:**
 
@@ -212,6 +221,20 @@ The libGDX native libraries for each ABI are unpacked into `android/libs` by the
 ./gradlew desktop:runGame -Pargs="-window -ini warsmash.local.ini"
 ```
 
+**macOS ARM64 (Apple Silicon):** requires an arm64 JDK 17 (for example Amazon Corretto 17). The desktop frontend
+uses the LWJGL3 backend with `natives-macos-arm64`; the build skips the Android module. The macOS native libraries
+are loaded on a separate GLFW thread because the launcher's folder picker uses AWT/Swing.
+
+```bash
+export JAVA_HOME=/path/to/arm64-jdk-17
+./gradlew --no-daemon -PskipAndroid desktop:classes core:test
+./gradlew --no-daemon -PskipAndroid '-Pargs=-ini warsmash.user.ini -window' desktop:runGame
+```
+
+Point `warsmash.user.ini` at your own legally owned W3 Classic data sources (MPQ files). The desktop native build
+runs the same Windows-style mouse-and-keyboard controls; the Android touch layer is not installed on this platform.
+The engine remains fully buildable for Android as well.
+
 ## Tests
 
 Engine unit tests ([JUnit](https://junit.org/)) run on the host:
@@ -220,9 +243,9 @@ Engine unit tests ([JUnit](https://junit.org/)) run on the host:
 ./gradlew core:test
 ```
 
-180 tests at the time of writing: determinism (simulation checksums, `StrictMath`, handle allocation, static state),
-replays, saved games, path finding, player commands and selection, timers, sound timing, data sources and the
-launcher's campaign and result logic.
+1245 tests at the time of writing (2 skipped): determinism (simulation checksums, `StrictMath`, handle allocation,
+static state), replays, saved games, path finding, player commands and selection, timers, sound timing, data sources
+and the launcher's campaign and result logic.
 
 Game rules are also checked against measurements of the original game, and the Android builds are checked on real
 devices before every version; those tools are not part of this repository.
@@ -267,6 +290,11 @@ Known issues: Forsaken Kingdom campaigns cannot be played yet; movies on Windows
 
 ## Credits
 
+- **[nikoltu](https://github.com/nikoltu)** for [W3AndroidEngine](https://github.com/nikoltu/W3AndroidEngine), the
+  upstream repository on which this macOS ARM64 port is based. The Apple Silicon desktop backend and native input
+  fixes in this repository are a derivative work of that project; this repository is **not** an original project.
+  The resource extraction tool upstream is
+  [nikoltu/W3AndroidEngine_Extractor_toolkit](https://github.com/nikoltu/W3AndroidEngine_Extractor_toolkit).
 - **[Retera](https://github.com/Retera)** for [Warsmash](https://github.com/Retera/WarsmashModEngine), the engine this
   repository continues, and everyone who contributed to it.
 - **[libGDX](https://libgdx.com/)** with `gdx-freetype`, **LWJGL 2**, **ANTLR 4**, **Gson**, **Guava**,
@@ -278,6 +306,10 @@ Known issues: Forsaken Kingdom campaigns cannot be played yet; movies on Windows
 
 The engine and the launcher are free software under the **GNU Affero General Public License, version 3**, same as
 upstream; see [`LICENSE`](LICENSE). Third-party components keep their own licences.
+
+This repository is a port of [nikoltu/W3AndroidEngine](https://github.com/nikoltu/W3AndroidEngine). The upstream
+copyright and licence notices are retained unchanged; the macOS ARM64 port is distributed under the same AGPL-3.0
+terms, and no ownership of the upstream work is claimed here.
 
 W3, its models, textures, sound, music, maps, campaigns, movies and texts are the property of Blizzard
 Entertainment, Inc. They are **not** part of this repository or of any package built from it, and are not covered

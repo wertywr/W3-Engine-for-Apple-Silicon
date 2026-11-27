@@ -45,17 +45,12 @@ import com.etheller.warsmash.launcher.CustomGame;
 import com.etheller.warsmash.launcher.CustomKeys;
 import com.etheller.warsmash.launcher.DataFolderCheck;
 import com.etheller.warsmash.launcher.DataPackage;
-import com.etheller.warsmash.input.touch.ControlScheme;
-import com.etheller.warsmash.input.touch.PenButton;
-import com.etheller.warsmash.input.touch.TouchInputRouter;
-import com.etheller.warsmash.input.touch.TouchStyle;
 import com.etheller.warsmash.launcher.EngineSettings;
 import com.etheller.warsmash.launcher.GameCatalog;
 import com.etheller.warsmash.launcher.GameResult;
 import com.etheller.warsmash.launcher.MapIssue;
 import com.etheller.warsmash.launcher.MapListCache;
 import com.etheller.warsmash.launcher.MapSections;
-import com.etheller.warsmash.lan.LanSessions;
 import com.etheller.warsmash.launcher.GlueText;
 import com.etheller.warsmash.launcher.HotkeyCatalog;
 import com.etheller.warsmash.launcher.KeyEditor;
@@ -74,7 +69,6 @@ import com.etheller.warsmash.launcher.ProjectInfo;
 import com.etheller.warsmash.launcher.SharedDataSource;
 import com.etheller.warsmash.launcher.ResultMotion;
 import com.etheller.warsmash.launcher.SkinArt;
-import com.etheller.warsmash.launcher.UpdateCheck;
 import com.etheller.warsmash.movie.Movies;
 import com.etheller.warsmash.units.DataTable;
 import com.etheller.warsmash.util.DataSourceFileHandle;
@@ -137,7 +131,6 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		RENAME,
 		PORTRAIT,
 		ADVANCED,
-		UPDATE,
 		LAN_IP,
 		LAN_NOTICE,
 		LAN_BLOCK,
@@ -190,11 +183,6 @@ public final class LauncherScreen implements Screen, InputProcessor {
 	private final Map<String, Boolean> recorded = new HashMap<>();
 	LauncherBoard board;
 
-	/** The newer engine release the launcher found, once the check is done; the check runs once per launch. */
-	private volatile UpdateCheck.Release updateRelease;
-	private volatile boolean updateChecked;
-	private boolean updateStarted;
-	private boolean updateHandled;
 	Page page = Page.HOME;
 	Dialog dialog = Dialog.NONE;
 	private String messageTitle;
@@ -446,7 +434,6 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		if (this.playingMovie) {
 			return;
 		}
-		checkUpdates();
 		if ((this.art == null) && this.dataReady) {
 			dataOpened();
 		}
@@ -492,38 +479,6 @@ public final class LauncherScreen implements Screen, InputProcessor {
 			this.cursor = new LauncherCursor(this.data);
 		}
 		this.cursor.render(Gdx.input.getX(), Gdx.input.getY());
-	}
-
-	/** Looks for a newer release beside the launcher and offers it over the first page that shows. */
-	private void checkUpdates() {
-		if (this.updateHandled) {
-			return;
-		}
-		if (!this.updateStarted) {
-			this.updateStarted = true;
-			if (!this.preferences.getBoolean(LauncherKeys.KEY_UPDATE_CHECK, true)) {
-				this.updateHandled = true;
-				return;
-			}
-			final Thread thread = new Thread(() -> {
-				this.updateRelease = UpdateCheck.fetchLatest(2000);
-				this.updateChecked = true;
-			}, "UpdateCheck");
-			thread.setDaemon(true);
-			thread.start();
-			return;
-		}
-		if (!this.updateChecked) {
-			return;
-		}
-		if (!UpdateCheck.offers(GameReplays.engineVersion(), this.updateRelease,
-				this.preferences.getString(LauncherKeys.KEY_UPDATE_SKIPPED, ""))) {
-			this.updateHandled = true;
-		}
-		else if ((this.art != null) && (this.dialog == Dialog.NONE)) {
-			this.updateHandled = true;
-			this.dialog = Dialog.UPDATE;
-		}
 	}
 
 	private void disposeCursor() {
@@ -2716,37 +2671,9 @@ public final class LauncherScreen implements Screen, InputProcessor {
 			break;
 		case 2:
 			engineRows(rows, rowY, index, x, w, controlX, engine, LauncherOptions.GAMEPLAY);
-			rows.add(radioRow(rowY, index, x, w, controlX, s("options_control_scheme"),
-					new String[] { s("options_scheme_mouse"), s("options_scheme_touch") }, null,
-					engine.controlScheme(ControlScheme.MOUSE_KEYBOARD).ordinal(), choice -> {
-						final ControlScheme scheme = ControlScheme.values()[choice];
-						engine.setControlScheme(scheme);
-						LanSessions.onControlSchemeChanged(scheme);
-						final TouchInputRouter router = TouchInputRouter.installedRouter();
-						if (router != null) {
-							router.setScheme(scheme);
-						}
-					}));
-			rows.add(radioRow(rowY, index, x, w, controlX, s("options_touch_style"),
-					new String[] { s("options_style_hold"), s("options_style_double") }, null,
-					engine.touchStyle().ordinal(), choice -> {
-						final TouchStyle style = TouchStyle.values()[choice];
-						engine.setTouchStyle(style);
-						final TouchInputRouter router = TouchInputRouter.installedRouter();
-						if (router != null) {
-							router.setStyle(style);
-						}
-					}));
-			rows.add(radioRow(rowY, index, x, w, controlX, s("options_pen_button"),
-					new String[] { s("options_pen_shift"), s("options_pen_ctrl"), s("options_pen_drag"), s("options_pen_right") }, null,
-					engine.penButton().ordinal(), choice -> {
-						final PenButton button = PenButton.values()[choice];
-						engine.setPenButton(button);
-						final TouchInputRouter router = TouchInputRouter.installedRouter();
-						if (router != null) {
-							router.setPenButton(button);
-						}
-					}, s("options_pen_note")));
+			// The desktop frontend is a native mouse-and-keyboard port. The upstream Android
+			// touch options (control scheme, touch style, pen button) are intentionally not
+			// offered here; the game always uses the original Windows controls.
 			rows.add(infoRow(rowY, index, x, w, controlX, s("options_profile"), this.profiles.current()));
 			break;
 		case 3:
@@ -2766,23 +2693,6 @@ public final class LauncherScreen implements Screen, InputProcessor {
 			rows.add(infoRow(rowY, index, x, w, controlX, s("options_license"), s("options_license_value")));
 			rows.add(sourceRow(rowY, index, x, w, controlX));
 			rows.add(infoRow(rowY, index, x, w, controlX, s("options_art"), s("options_art_value")));
-			rows.add(checkRow(rowY, index, x, w, controlX, s("options_check_updates"),
-					this.preferences.getBoolean(LauncherKeys.KEY_UPDATE_CHECK, true),
-					on -> this.preferences.edit().putBoolean(LauncherKeys.KEY_UPDATE_CHECK, on).apply()));
-			final String skipped = this.preferences.getString(LauncherKeys.KEY_UPDATE_SKIPPED, "");
-			if (!skipped.isEmpty()) {
-				final int at = index[0]++;
-				rows.add(() -> {
-					final LauncherBoard bd = this.board;
-					optionRow(x, rowY[0], w, at, s("options_skipped_update"));
-					if (this.gui.button("skippedUpdate", s("options_skipped_update_clear") + " · " + skipped, controlX,
-							rowY[0] + 8, 640, bd.rowH - 16, bd.tablet ? 32 : 24, Gui.TONE_NORMAL)) {
-						playClick();
-						this.preferences.edit().remove(LauncherKeys.KEY_UPDATE_SKIPPED).apply();
-					}
-					rowY[0] += bd.rowH;
-				});
-			}
 			break;
 		case 6:
 			rows.add(checkRow(rowY, index, x, w, controlX, s("options_perf_log"),
@@ -4492,30 +4402,6 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		case PORTRAIT:
 			portraitDialog();
 			break;
-		case UPDATE: {
-			final UpdateCheck.Release latest = this.updateRelease;
-			if (latest.isUnknown()) {
-				question(s("update_title"), s("update_unknown"), new String[] { s("update_github"), s("update_continue") },
-						choice -> {
-							UpdateCheck.dismissUnknown();
-							if (choice == 0) {
-								Gdx.net.openURI(latest.pageUrl);
-							}
-						}, 1);
-				break;
-			}
-			question(s("update_title"),
-					s("update_offer_desktop").replace("%1$s", latest.tag).replace("%2$s", GameReplays.engineVersion()),
-					new String[] { s("update_github"), s("update_later"), s("update_skip") }, choice -> {
-						if (choice == 0) {
-							Gdx.net.openURI(latest.pageUrl);
-						}
-						else if (choice == 2) {
-							this.preferences.edit().putString(LauncherKeys.KEY_UPDATE_SKIPPED, latest.tag).apply();
-						}
-					}, 1);
-			break;
-		}
 		case ADVANCED: {
 			final float w = 1120;
 			final float h = 600;

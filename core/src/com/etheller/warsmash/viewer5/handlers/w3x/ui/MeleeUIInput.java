@@ -78,6 +78,10 @@ final class MeleeUIInput {
 	private final List<MultiSelectUnitStateListener> multiSelectUnitStateListeners = new ArrayList<>();
 	private long lastUnitClickTime = 0;
 	private RenderWidget lastClickUnit;
+	/** The button carried by the most recent touchDown, cleared on touchUp. Unlike
+	 * Gdx.input.isButtonPressed() this follows the queued event stream, so a quick
+	 * right click whose drag is drained after physical release is still seen as RIGHT. */
+	private int activeButton = -1;
 	private final AnyClickableUnitFilter anyClickableUnitFilter = new AnyClickableUnitFilter();
 	private final AnyTargetableUnitFilter anyTargetableUnitFilter = new AnyTargetableUnitFilter();
 	private final SelectionHarvestsTreeFilter selectionHarvestsTreeFilter = new SelectionHarvestsTreeFilter();
@@ -592,6 +596,7 @@ final class MeleeUIInput {
 	}
 
 	public boolean touchDown(final int screenX, final int screenY, final float worldScreenY, final int button) {
+		this.activeButton = button;
 		flushScriptSelection();
 		if (this.ui.scoreScreen.isVisible()) {
 			// The score screen ends the game, also a game ended in a cinematic that took the player's control away;
@@ -1026,6 +1031,56 @@ final class MeleeUIInput {
 		this.ui.unitOrderListener.issueGroupPointOrder(unitHandleIds, abilityHandleIds, orderId, xs, ys, queue);
 	}
 
+	/**
+	 * Warcraft III's "right click a unit icon" behaviour: smart-order every selected
+	 * unit onto the represented unit. For a producing building this resolves through
+	 * CAbilityRally and sets its rally point; for combat units it is an attack/follow
+	 * order. Mirrors the world-space right-click-on-unit logic above.
+	 */
+	void rightClickUnitIcon(final RenderWidget targetUnit) {
+		if ((targetUnit == null) || this.ui.selectedUnits.isEmpty()) {
+			return;
+		}
+		final CWidget targetWidget = targetUnit.getSimulationWidget();
+		boolean ordered = false;
+		boolean rallied = false;
+		boolean attacked = false;
+		for (final RenderUnit unit : this.ui.selectedUnits) {
+			CAbility abilityToUse = null;
+			CWidget targetToUse = null;
+			for (final CAbility ability : unit.getSimulationUnit().getAbilities()) {
+				ability.checkCanTarget(this.ui.war3MapViewer.simulation, unit.getSimulationUnit(),
+						this.ui.localPlayer.getId(), OrderIds.smart, false, targetWidget,
+						CWidgetAbilityTargetCheckReceiver.INSTANCE);
+				final CWidget possibleTarget = CWidgetAbilityTargetCheckReceiver.INSTANCE.getTarget();
+				if (possibleTarget != null) {
+					abilityToUse = ability;
+					targetToUse = possibleTarget;
+				}
+			}
+			if (abilityToUse != null) {
+				this.ui.unitOrderListener.issueTargetOrder(unit.getSimulationUnit().getHandleId(),
+						abilityToUse.getHandleId(), OrderIds.smart, targetToUse.getHandleId(), isShiftDown());
+				rallied |= abilityToUse instanceof CAbilityRally;
+				attacked |= abilityToUse instanceof CAbilityAttack;
+				ordered = true;
+			}
+		}
+		if (ordered) {
+			if (rallied) {
+				this.ui.war3MapViewer.getUiSounds().getSound("RallyPointPlace")
+						.play(this.ui.uiScene.audioContext, 0, 0, 0);
+			}
+			else if (attacked && (this.ui.getSelectedUnit() != null)) {
+				if (this.ui.getSelectedUnit().soundset.yesAttack
+						.playUnitResponse(this.ui.war3MapViewer.worldScene.audioContext, this.ui.getSelectedUnit())) {
+					this.ui.infoPanel.portraitTalk(this.ui.getSelectedUnit().soundset.yesAttack);
+				}
+			}
+			this.ui.selectedSoundCount = 0;
+		}
+	}
+
 	private void rightClickMove(final int screenX, final float worldScreenY) {
 		this.ui.war3MapViewer.getClickLocation(MeleeUI.clickLocationTemp, screenX, (int) worldScreenY,
 				(this.ui.getSelectedUnit() != null) && this.ui.getSelectedUnit().getSimulationUnit()
@@ -1344,6 +1399,7 @@ final class MeleeUIInput {
 	}
 
 	public boolean touchUp(final int screenX, final int screenY, final float worldScreenY, final int button) {
+		this.activeButton = -1;
 		flushScriptSelection();
 		if (button == Input.Buttons.FORWARD) {
 			return false;
@@ -1524,6 +1580,21 @@ final class MeleeUIInput {
 		MeleeUI.screenCoordsVector.set(screenX, screenY);
 		this.ui.uiViewport.unproject(MeleeUI.screenCoordsVector);
 
+		// libGDX's touchDragged has no button argument. A right-button press on macOS
+		// (especially a trackpad) emits tiny drag motions, which used to run every
+		// left-button-only drag behaviour here: panning the camera on the minimap and
+		// activating the pressed UI button. That made right-clicks "fire the left-click
+		// effect first". Mirror the original Windows behaviour by ignoring drag
+		// gestures while the right button is held.
+		//
+		// Do NOT use Gdx.input.isButtonPressed() here: it queries GLFW's *current*
+		// physical state, and when the down/drag/up events are drained in one frame
+		// the right button is already released by the time drag is processed, so it
+		// returns false and this guard silently stops working. activeButton is set by
+		// our own touchDown/touchUp and therefore travels with the queued events.
+		if (this.activeButton == Input.Buttons.RIGHT) {
+			return false;
+		}
 		if (this.ui.meleeUIMinimap.containsMouse(MeleeUI.screenCoordsVector.x, MeleeUI.screenCoordsVector.y)) {
 			final Vector2 worldPoint = this.ui.meleeUIMinimap.getWorldPointFromScreen(MeleeUI.screenCoordsVector.x,
 					MeleeUI.screenCoordsVector.y);

@@ -97,7 +97,12 @@ public class MultiSelectionIcon extends AbstractRenderableFrame implements Click
 
 	@Override
 	public void onClick(final int button) {
-		this.clickListener.multiSelectIconClicked(this.queueIconIndexId);
+		if (button == com.badlogic.gdx.Input.Buttons.RIGHT) {
+			this.clickListener.multiSelectIconRightClicked(this.queueIconIndexId);
+		}
+		else {
+			this.clickListener.multiSelectIconClicked(this.queueIconIndexId);
+		}
 	}
 
 	@Override

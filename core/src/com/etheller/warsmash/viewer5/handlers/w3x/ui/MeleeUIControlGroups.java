@@ -138,6 +138,11 @@ final class MeleeUIControlGroups {
 			}
 
 			@Override
+			public void multiSelectIconRightClicked(final int index) {
+				heroBarRightClicked(index);
+			}
+
+			@Override
 			public void multiSelectIconPress(final int index) {
 			}
 
@@ -484,6 +489,18 @@ final class MeleeUIControlGroups {
 			this.ui.cameraManager.jumpTo(hero.getX(), hero.getY());
 		}
 		return true;
+	}
+
+	/** Right clicking a hero button sets the selected building's rally point to that hero. */
+	private void heroBarRightClicked(final int index) {
+		if (index >= this.heroBarUnits.size()) {
+			return;
+		}
+		final CUnit hero = this.heroBarUnits.get(index);
+		final RenderUnit renderUnit = hero == null ? null : this.ui.war3MapViewer.getRenderPeer(hero);
+		if ((renderUnit != null) && !hero.isDead()) {
+			this.ui.input.rightClickUnitIcon(renderUnit);
+		}
 	}
 
 	/**

@@ -421,6 +421,14 @@ final class MeleeUIInfoPanel {
 			}
 
 			@Override
+			public void multiSelectIconRightClicked(final int index) {
+				if (index < MeleeUIInfoPanel.this.ui.selectedUnits.size()) {
+					MeleeUIInfoPanel.this.ui.input
+							.rightClickUnitIcon(MeleeUIInfoPanel.this.ui.selectedUnits.get(index));
+				}
+			}
+
+			@Override
 			public void multiSelectIconPress(final int index) {
 			}
 

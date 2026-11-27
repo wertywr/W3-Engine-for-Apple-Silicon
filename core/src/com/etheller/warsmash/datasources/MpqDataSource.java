@@ -28,7 +28,11 @@ public class MpqDataSource implements DataSource {
 
 	private final MPQArchive archive;
 	private final SeekableByteChannel inputChannel;
-	private final ArchivedFileExtractor extractor = new ArchivedFileExtractor();
+	// Each read gets its own extractor. Compression keeps mutable state (PKExploder buffers, a sector buffer cache),
+	// so a shared instance corrupts data when the launcher's worker pool reads several files at once.
+	private ArchivedFileExtractor newExtractor() {
+		return new ArchivedFileExtractor();
+	}
 
 	public MpqDataSource(final MPQArchive archive, final SeekableByteChannel inputChannel) {
 		this.archive = archive;
@@ -57,7 +61,7 @@ public class MpqDataSource implements DataSource {
 				throw new IOException(exc);
 			}
 		}
-		final ArchivedFileStream stream = new ArchivedFileStream(this.inputChannel, this.extractor, file);
+		final ArchivedFileStream stream = new ArchivedFileStream(this.inputChannel, newExtractor(), file);
 		final InputStream newInputStream = Channels.newInputStream(stream);
 		return newInputStream;
 	}
@@ -103,7 +107,7 @@ public class MpqDataSource implements DataSource {
 				throw new IOException(exc);
 			}
 		}
-		try (final ArchivedFileStream stream = new ArchivedFileStream(this.inputChannel, this.extractor, file)) {
+		try (final ArchivedFileStream stream = new ArchivedFileStream(this.inputChannel, newExtractor(), file)) {
 			final long size = stream.size();
 			final ByteBuffer buffer = ByteBuffer.allocate((int) size);
 			stream.read(buffer);
@@ -137,7 +141,7 @@ public class MpqDataSource implements DataSource {
 		tempProduct.delete();
 		tempProduct.getParentFile().mkdirs();
 		try (InputStream newInputStream = Channels
-				.newInputStream(new ArchivedFileStream(this.inputChannel, this.extractor, file))) {
+				.newInputStream(new ArchivedFileStream(this.inputChannel, newExtractor(), file))) {
 			Files.copy(newInputStream, tempProduct.toPath());
 		}
 		tempProduct.deleteOnExit();
@@ -171,7 +175,7 @@ public class MpqDataSource implements DataSource {
 			final Set<String> listfile = new HashSet<>();
 			ArchivedFile listfileContents;
 			listfileContents = this.archive.lookupHash2(new HashLookup("(listfile)"));
-			final ArchivedFileStream stream = new ArchivedFileStream(this.inputChannel, this.extractor,
+			final ArchivedFileStream stream = new ArchivedFileStream(this.inputChannel, newExtractor(),
 					listfileContents);
 			final InputStream newInputStream = Channels.newInputStream(stream);
 			try (BufferedReader reader = new BufferedReader(new InputStreamReader(newInputStream))) {

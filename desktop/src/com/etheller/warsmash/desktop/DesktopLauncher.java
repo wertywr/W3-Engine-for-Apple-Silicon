@@ -31,16 +31,12 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.backends.lwjgl3.WarsmashLwjgl3Application;
-import com.badlogic.gdx.utils.TimeUtils;
 import com.etheller.warsmash.viewer5.handlers.w3x.simulation.campaign.CCampaignProgress;
 import com.etheller.warsmash.WarsmashGdxFDFTestRenderScreen;
 import com.etheller.warsmash.WarsmashGdxMenuScreen;
 import com.etheller.warsmash.WarsmashGdxMultiScreenGame;
 import com.etheller.warsmash.audio.OpenALAudio;
 import com.etheller.warsmash.audio.OpenALSound;
-import com.etheller.warsmash.input.touch.ControlScheme;
-import com.etheller.warsmash.input.touch.TouchInputRouter;
-import com.etheller.warsmash.input.touch.TouchSettings;
 import com.etheller.warsmash.datasources.GraphicsSet;
 import com.etheller.warsmash.datasources.GraphicsSettings;
 import com.etheller.warsmash.desktop.launcher.LauncherScreen;
@@ -68,21 +64,6 @@ import com.etheller.warsmash.viewer5.gl.WireframeExtension;
 import com.etheller.warsmash.viewer5.handlers.w3x.War3MapViewer;
 
 public class DesktopLauncher {
-	/** Dots per inch of the main display against the 96 that one dp stands for. */
-	private static float screenDensity() {
-		// Initializing AWT while GLFW's async thread owns AppKit hangs on macOS. Only
-		// touch controls use this value, so keep the neutral scale there.
-		if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac")) {
-			return 1f;
-		}
-		try {
-			return Math.max(1f, java.awt.Toolkit.getDefaultToolkit().getScreenResolution() / 96f);
-		}
-		catch (final Throwable e) {
-			return 1f;
-		}
-	}
-
 	public static void main(final String[] arg) {
 		Log.info("Warsmash engine is starting...");
 		// The launcher needs AWT/Swing folder pickers, which must not initialize on macOS's
@@ -183,11 +164,11 @@ public class DesktopLauncher {
 		final DataTable warsmashIni = loadWarsmashIni(iniPath);
 		final Element emulatorConstants = warsmashIni.get("Emulator");
 		WarsmashConstants.loadConstants(emulatorConstants, warsmashIni);
-		// Always installed: the Options page can switch to the touch scheme without a restart.
-		final Element touchSettings = warsmashIni.get("Touch");
-		TouchInputRouter.install(new TouchInputRouter(
-				TouchSettings.fromIni(touchSettings, screenDensity(), ControlScheme.MOUSE_KEYBOARD), TimeUtils::millis,
-				(touchSettings != null) && (touchSettings.getFieldValue("ShowTouchDebug") != 0)));
+		// The macOS/Windows desktop frontend is a native mouse-and-keyboard port. The upstream
+		// Android touch layer (gesture router, long-press-as-right-click, on-screen controls) is
+		// deliberately NOT installed here: TouchInputRouter.isActive() then stays false for the
+		// whole program, so the UI keeps its Windows hotkey hints, native cursor and real mouse
+		// buttons. Android installs its own router in AndroidLauncher and is untouched by this.
 
 		if (fileToLoad != null) {
 			Log.info("About to run loading file: " + fileToLoad);
