@@ -156,6 +156,8 @@ public class WarsmashGdxMenuScreen implements InputProcessor, Screen, SingleMode
 
 	@Override
 	public void show() {
+		// Back from a game on macOS, the launcher window comes back from fullscreen.
+		WarsmashUtils.restoreWindowForMenus();
 		if (!this.loaded) {
 			if (this.startupView == null) {
 				this.startupView = new StartupLoadingView();

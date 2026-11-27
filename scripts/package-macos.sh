@@ -107,9 +107,11 @@ fi
 cd "$DATA"
 # Do not force -ini: the launcher prefers warsmash.user.ini, which it writes when
 # the player picks a game folder. Forcing warsmash.ini would ignore that choice.
+# No -window either: the launcher opens windowed by default and honours the
+# player's own display-mode choice; a game goes fullscreen once it starts.
 exec "$RES/runtime/bin/java" -Xmx2g \
   -Djava.library.path="$DATA/natives" \
-  -jar "$RES/engine/warsmash.jar" -window "$@"
+  -jar "$RES/engine/warsmash.jar" "$@"
 LAUNCH
 chmod +x "$APP/Contents/MacOS/launch"
 
@@ -132,3 +134,46 @@ PLIST
 
 echo "==> Done: $APP"
 du -sh "$APP"
+
+echo "==> Building DMG"
+STAGE="$OUT/.dmg-stage"
+DMG="$OUT/W3AndroidEngine.dmg"
+mkdir -p "$STAGE"
+# Bulk deletes are off limits; park the previous staged copy aside like the app above.
+if [ -e "$STAGE/$NAME" ]; then
+  mv "$STAGE/$NAME" "$OUT/W3AndroidEngine.app.old.$(date +%s)"
+fi
+cp -R "$APP" "$STAGE/$NAME"
+cat > "$STAGE/安装说明.txt" <<'NOTE'
+W3 Engine for Apple Silicon —— Mac 原生魔兽争霸 III 启动器
+========================================================
+
+重要说明
+--------
+本程序只是一个“启动器/引擎”，它本身不包含任何《魔兽争霸 III》的游戏资源
+（地图、模型、音效、MPQ 文件等都不在安装包里）。你必须使用你自己合法
+拥有的游戏文件。本项目基于开源项目 nikoltu/W3AndroidEngine 二次开发，
+遵循 GNU AGPL-3.0 许可证开源。
+
+安装与使用
+----------
+1. 把左边的 W3AndroidEngine.app 拖到“应用程序”（或其他位置）。
+2. 首次打开（若提示无法验证开发者，请右键点击 → 打开）。
+3. 程序会打开一个窗口，里面有说明、语言选择（默认简体中文）、
+   游戏文件夹选择和“启动游戏”按钮。
+4. 提供游戏文件的两种方式（任选其一）：
+   a. 打开程序后，把经典版（1.27 等）的 4 个 MPQ 文件
+      —— War3.mpq、War3x.mpq、War3xlocal.mpq、War3Patch.mpq
+      —— 复制到数据目录下的 “Warcraft III” 文件夹
+      （数据目录位于：~/Library/Application Support/W3AndroidEngine/，
+       首次启动会自动创建，里面也有说明文件）；
+   b. 或者在窗口里点“选择游戏所在文件夹”，直接选中这些 MPQ 所在的目录。
+5. 检测到游戏本体后，点击“启动游戏”即可进入游戏。
+   未检测到游戏时点击启动按钮不会有反应。
+
+系统要求：Apple Silicon（M1/M2/M3…）Mac，macOS 11 或更高。无需安装 Java。
+NOTE
+rm -f "$DMG"
+hdiutil create -volname "W3 Engine" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+echo "==> Done: $DMG"
+du -sh "$DMG"

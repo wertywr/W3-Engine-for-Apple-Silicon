@@ -18,6 +18,7 @@ sourceSets.main.resources.srcDirs = [ "../android/res/values" ]
 // Its translations are read over them, under the folder of their language.
 processResources {
     from("../android/res/values-es") { into "values-es" }
+    from("../android/res/values-zh") { into "values-zh" }
 }
 
 project.ext.mainClassName = "com.etheller.warsmash.desktop.DesktopLauncher"

@@ -106,6 +106,7 @@ public final class LauncherScreen implements Screen, InputProcessor {
 	private static final boolean[] RAIL_OPEN = { true, true, true, true, true, true, true };
 
 	enum Page {
+		WELCOME,
 		HOME,
 		CAMPAIGN,
 		MISSIONS,
@@ -183,7 +184,7 @@ public final class LauncherScreen implements Screen, InputProcessor {
 	private final Map<String, Boolean> recorded = new HashMap<>();
 	LauncherBoard board;
 
-	Page page = Page.HOME;
+	Page page = Page.WELCOME;
 	Dialog dialog = Dialog.NONE;
 	private String messageTitle;
 	private String messageLine;
@@ -234,8 +235,13 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		this.preferences = new DesktopStore(this.launcherPreferences);
 		this.engineStore = new DesktopStore(Gdx.app.getPreferences(Profiles.ENGINE_PREFERENCES));
 		useIni(ini, iniPath);
-		readStrings();
 		this.profiles = new Profiles(this.engineStore, this.preferences, this.saves);
+		// A fresh install starts in Simplified Chinese; the welcome page offers the other languages.
+		if (GameLanguage.configured(this.ini).isEmpty()) {
+			new EngineSettings(this.saves, this.profiles.current(), this.iniFile).setLanguage("zhCN");
+			this.ini = com.etheller.warsmash.desktop.DesktopLauncher.loadWarsmashIni(this.iniFile.getPath());
+		}
+		readStrings();
 		this.lan = new LanPages(this);
 		openData();
 	}
@@ -429,7 +435,8 @@ public final class LauncherScreen implements Screen, InputProcessor {
 		if (Gdx.app instanceof WarsmashLwjgl3Application) {
 			WarsmashLwjgl3Application.setCloseRequestListener(() -> {
 				// Closing the window on Home is a plain intention; elsewhere it may be a slip.
-				if ((this.art == null) || ((this.page == Page.HOME) && (this.dialog == Dialog.NONE))) {
+				if ((this.art == null)
+						|| ((this.page == Page.HOME || this.page == Page.WELCOME) && (this.dialog == Dialog.NONE))) {
 					return true;
 				}
 				this.gui.closeMenu();
@@ -749,7 +756,12 @@ public final class LauncherScreen implements Screen, InputProcessor {
 			break;
 		default:
 			editionBackdrop(scenes, false);
-			homePage(scenes);
+			if (this.page == Page.WELCOME) {
+				welcomePage();
+			}
+			else {
+				homePage(scenes);
+			}
 			break;
 		}
 	}
@@ -965,6 +977,62 @@ public final class LauncherScreen implements Screen, InputProcessor {
 	}
 
 	// ---------------------------------------------------------------- Home
+
+	/** The first window: what this program is, where its game files are, and the start button. */
+	private void welcomePage() {
+		final Gui g = this.gui;
+		final LauncherBoard b = this.board;
+		final boolean t = b.tablet;
+		final float x = b.width * 0.07f;
+		final float w = b.width * 0.62f;
+		final float bh = t ? 104 : 88;
+		final float body = t ? 30 : 22;
+		float y = b.height - (t ? 120 : 64);
+		g.text(s("welcome_title"), x, y - (t ? 90 : 60), w, t ? 110 : 80, t ? 56 : 42, g.palette.gold, Align.left);
+		g.lines(s("welcome_intro"), x, y - (t ? 260 : 190), w, t ? 170 : 120, t ? 34 : 26, g.palette.text, Align.left);
+		g.lines(s("welcome_nodata"), x, y - (t ? 480 : 350), w, t ? 150 : 110, body, g.palette.text2, Align.left);
+		y -= t ? 700 : 520;
+		// Language: every code the engine knows; a fresh install has been set to Simplified Chinese.
+		final List<String> codes = GameLanguage.offered();
+		final String[] names = new String[codes.size()];
+		int selected = 0;
+		final String current = GameLanguage.configured(this.ini);
+		for (int i = 0; i < names.length; i++) {
+			names[i] = GameLanguage.displayName(codes.get(i));
+			if (codes.get(i).equalsIgnoreCase(current)) {
+				selected = i;
+			}
+		}
+		final float dw = Math.min(420, w * 0.42f);
+		g.text(s("welcome_language"), x, y + 10, dw, 44, body, g.palette.text, Align.left);
+		g.dropdown("welcomeLanguage", names, selected, x + dw + 20, y, dw, t ? 56 : 44, body, true, null,
+				choice -> useLanguage(codes.get(choice)));
+		y -= t ? 104 : 80;
+		final File folder = dataFolder();
+		final String folderText = folder != null ? folder.getAbsolutePath() : s("data_folder_none");
+		g.lines(s("welcome_data").replace("%1$s", folderText), x, y, w, t ? 110 : 80, t ? 28 : 20,
+				g.palette.gold, Align.left);
+		y -= t ? 160 : 118;
+		if (g.button("welcomeChoose", s("welcome_choose"), x, y, w, bh, t ? 36 : 28, Gui.TONE_NORMAL)) {
+			playClick();
+			chooseFolder();
+		}
+		// The start button answers only once game data is open; without it the click does nothing.
+		if (g.button("welcomeStart", s("welcome_start"), x, y - bh - 24, w, (int) (bh * 1.25f), t ? 44 : 34,
+				Gui.TONE_CONFIRM)) {
+			playClick();
+			startFromWelcome();
+		}
+		g.text(s("welcome_credit"), x, 28, b.width - (2 * x), 60, t ? 22 : 16, g.palette.text2, Align.left);
+	}
+
+	/** Start only opens the menus once the game data is actually readable; otherwise the click is a no-op. */
+	private void startFromWelcome() {
+		if ((this.art == null) || (this.data == null)) {
+			return;
+		}
+		showPage(Page.HOME);
+	}
 
 	private void homePage(final String[] scenes) {
 		final Gui g = this.gui;
@@ -4658,6 +4726,7 @@ public final class LauncherScreen implements Screen, InputProcessor {
 			return;
 		}
 		switch (this.page) {
+		case WELCOME:
 		case HOME:
 			this.dialog = Dialog.EXIT;
 			break;
@@ -4683,6 +4752,9 @@ public final class LauncherScreen implements Screen, InputProcessor {
 	/** Enter: the page's main action. */
 	private void mainAction() {
 		switch (this.page) {
+		case WELCOME:
+			startFromWelcome();
+			break;
 		case HOME:
 			continueCampaign();
 			break;

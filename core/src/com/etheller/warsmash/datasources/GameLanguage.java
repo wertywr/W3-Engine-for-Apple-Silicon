@@ -135,6 +135,15 @@ public final class GameLanguage {
 		return code;
 	}
 
+	/** Every language code the launchers offer, in display order. */
+	public static List<String> offered() {
+		final List<String> codes = new ArrayList<>();
+		for (final String[] name : NAMES) {
+			codes.add(name[0]);
+		}
+		return codes;
+	}
+
 	/** Puts the languages in the order the launchers list them: the known ones as in the table, the rest after. */
 	public static List<String> sorted(final List<String> codes) {
 		final List<String> sorted = new ArrayList<>();
