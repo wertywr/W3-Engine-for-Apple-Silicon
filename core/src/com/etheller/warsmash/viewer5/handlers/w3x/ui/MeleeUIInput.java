@@ -321,8 +321,53 @@ final class MeleeUIInput {
 		}
 		if (keycode == Input.Keys.ESCAPE) {
 			this.ui.unitOrderListener.issueGuiPlayerEvent(JassGameEventsWar3.EVENT_PLAYER_END_CINEMATIC.getEventId());
-			if (this.ui.userControlEnabled && (this.ui.activeCommand != null) && (this.ui.draggingItem == null)) {
-				this.ui.commands.openMenu(this.ui.commands.getSubMenuOrderId());
+			if (this.ui.userControlEnabled && (this.ui.draggingItem == null)) {
+				// On the desktop, Escape is the command card's Cancel hotkey (0x7E): it cancels
+				// a building ghost / target order and steps back out of a submenu. Returning
+				// here before the command card hotkey loop made Cancel never receive Escape.
+				final boolean grid = this.ui.war3MapViewer.getAbilityDataUI().isGridLayout();
+				boolean cancelPressed = false;
+				for (int j = 0; (j < MeleeUI.COMMAND_CARD_HEIGHT) && !cancelPressed; j++) {
+					for (int i = 0; i < MeleeUI.COMMAND_CARD_WIDTH; i++) {
+						final CommandCardIcon icon = this.ui.commandCard[j][i];
+						if ((icon != null) && icon.isVisible()
+								&& slotMatches(grid, icon.getHotkey(), ' ', keycode,
+										this.ui.commandCardGridHotkeys[j][i])) {
+							icon.onClick(Input.Buttons.LEFT);
+							this.ui.war3MapViewer.getUiSounds().getSound("InterfaceClick")
+									.play(this.ui.uiScene.audioContext, 0, 0, 0);
+							cancelPressed = true;
+							break;
+						}
+					}
+				}
+				if (cancelPressed) {
+					return true;
+				}
+				if (this.ui.activeCommand != null) {
+					this.ui.commands.openMenu(this.ui.commands.getSubMenuOrderId());
+					return true;
+				}
+				// On the main card there is no Cancel button. Escape still cancels the last
+				// queued unit or an unfinished construction, like clicking the queue icon.
+				if ((this.ui.selectedUnit != null) && (this.ui.selectedUnits.size() == 1)) {
+					final CUnit simulationUnit = this.ui.selectedUnit.getSimulationUnit();
+					if (simulationUnit.isConstructingOrUpgrading()) {
+						this.ui.infoPanel.queueIconClicked(0);
+						return true;
+					}
+					final War3ID[] buildQueue = simulationUnit.getBuildQueue();
+					int lastQueueIndex = -1;
+					for (int i = 0; i < buildQueue.length; i++) {
+						if (buildQueue[i] != null) {
+							lastQueueIndex = i;
+						}
+					}
+					if (lastQueueIndex >= 0) {
+						this.ui.infoPanel.queueIconClicked(lastQueueIndex);
+						return true;
+					}
+				}
 			}
 			return true;
 		}
