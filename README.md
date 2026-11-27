@@ -72,17 +72,18 @@ GNU AGPL-3.0
 
 欢迎开发者和玩家参与测试、反馈问题及贡献代码。
 
-## 从源码构建与打包
+## 从源码构建
+
+本仓库**只包含项目与源码，不提供、也不分发 DMG / `.app` 等打包好的安装包**。请在本地从源码自行构建后使用，游戏资源仍需你自己合法拥有。
 
 需要 arm64 的 JDK 17（例如 Amazon Corretto 17）：
 
 ```bash
 export JAVA_HOME=/path/to/arm64-jdk-17
 ./gradlew --no-daemon -PskipAndroid desktop:dist core:test
-scripts/package-macos.sh
 ```
 
-`scripts/package-macos.sh` 会用 `jlink` 生成内置 arm64 运行时的自包含 `.app`，并产出 DMG。Java 17 引擎单元测试约 1245 项。Android 与 Windows 构建仍保持可用，本移植不改动其运行方式。
+`scripts/package-macos.sh` 作为构建脚本保留在仓库中，仅供本地参考；它生成的产物不属于本仓库，也不会随 Release 发布。Java 17 引擎单元测试约 1245 项。Android 与 Windows 构建仍保持可用，本移植不改动其运行方式。
 
 ## 上游署名与许可详情
 
