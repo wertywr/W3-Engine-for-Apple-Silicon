@@ -26,7 +26,11 @@ public final class ClassicMpqFolders {
 		return new File(FOLDER_NAME);
 	}
 
-	/** The archives in {@code folder}, in lookup order; empty when this is not a Classic MPQ folder. */
+	/**
+	 * The core archives in {@code folder}, in lookup order. Other MPQs in a Classic install (Patch127.mpq,
+	 * zhCN.mpq, the Movies archives) are deliberately ignored: on this port they override fonts and paths
+	 * with data the engine cannot read. Names are case-insensitive because the original CDs ship WAR3.MPQ.
+	 */
 	public static List<File> archives(final File folder) {
 		final List<File> found = new ArrayList<>();
 		if ((folder == null) || !folder.isDirectory()) {
@@ -37,7 +41,7 @@ public final class ClassicMpqFolders {
 			return found;
 		}
 		for (final File child : children) {
-			if (child.isFile() && child.getName().toLowerCase(Locale.ROOT).endsWith(".mpq")) {
+			if (child.isFile() && (rank(child) != -1)) {
 				found.add(child);
 			}
 		}
@@ -53,7 +57,7 @@ public final class ClassicMpqFolders {
 				return i;
 			}
 		}
-		return ARCHIVES.length;
+		return -1;
 	}
 
 	/** Whether the folder holds a usable Classic install: the main archive plus at least one other MPQ. */

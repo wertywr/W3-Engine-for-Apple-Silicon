@@ -75,13 +75,18 @@ done
 # Classic MPQs here. Include a note so an empty install explains itself.
 mkdir -p "$APP/Contents/Resources/engine/Warcraft III"
 cat > "$APP/Contents/Resources/engine/Warcraft III/把魔兽争霸MPQ放这里.txt" <<'NOTE'
-把你的《魔兽争霸3：冰封王座》经典版（1.27 等）的 MPQ 文件复制到这个文件夹，
-然后启动 W3 Engine，程序会自动识别，无需任何设置。需要的文件：
+把你的《魔兽争霸3：冰封王座》经典版（1.27 等）的 4 个 MPQ 文件复制到这个文件夹，
+然后重新启动 W3 Engine，程序会自动识别，全屏直接进入中文主菜单，无需任何设置。
 
-  War3.mpq
+需要的文件（文件名大小写不限）：
+  WAR3.MPQ          （有的版本写作 War3.mpq）
   War3x.mpq
   War3xlocal.mpq
   War3Patch.mpq
+
+只放这 4 个即可。不要把 Patch127.mpq、patch.mpq、zhCN.mpq 或 Movies
+文件夹里的动画 MPQ 一起拷进来，它们会覆盖字体和路径导致报错。
+请复制文件本身（合计约 1GB），不要用替身/软链接。
 
 注意：本程序不包含游戏数据，请只使用你自己合法拥有的游戏文件。
 NOTE
@@ -107,8 +112,8 @@ fi
 cd "$DATA"
 # Do not force -ini: the launcher prefers warsmash.user.ini, which it writes when
 # the player picks a game folder. Forcing warsmash.ini would ignore that choice.
-# No -window either: the launcher opens windowed by default and honours the
-# player's own display-mode choice; a game goes fullscreen once it starts.
+# No -window either: the launcher starts fullscreen and goes straight to the
+# main menu once game data is found.
 exec "$RES/runtime/bin/java" -Xmx2g \
   -Djava.library.path="$DATA/natives" \
   -jar "$RES/engine/warsmash.jar" "$@"
@@ -158,18 +163,26 @@ W3 Engine for Apple Silicon —— Mac 原生魔兽争霸 III 启动器
 安装与使用
 ----------
 1. 把左边的 W3AndroidEngine.app 拖到“应用程序”（或其他位置）。
-2. 首次打开（若提示无法验证开发者，请右键点击 → 打开）。
-3. 程序会打开一个窗口，里面有说明、语言选择（默认简体中文）、
-   游戏文件夹选择和“启动游戏”按钮。
-4. 提供游戏文件的两种方式（任选其一）：
-   a. 打开程序后，把经典版（1.27 等）的 4 个 MPQ 文件
-      —— War3.mpq、War3x.mpq、War3xlocal.mpq、War3Patch.mpq
-      —— 复制到数据目录下的 “Warcraft III” 文件夹
-      （数据目录位于：~/Library/Application Support/W3AndroidEngine/，
-       首次启动会自动创建，里面也有说明文件）；
-   b. 或者在窗口里点“选择游戏所在文件夹”，直接选中这些 MPQ 所在的目录。
-5. 检测到游戏本体后，点击“启动游戏”即可进入游戏。
-   未检测到游戏时点击启动按钮不会有反应。
+2. 首次打开若提示“无法验证开发者”，请右键点击 app → 打开（本程序未签名）。
+3. 打开一次：程序全屏启动；此时还没有游戏数据，会停在数据页面。
+   同时会自动创建数据目录：
+       ~/Library/Application Support/W3AndroidEngine/
+   里面的 “Warcraft III” 文件夹就是放游戏文件的地方（另有说明文件）。
+4. 退出程序，把你自己的经典版（1.27 等）4 个 MPQ 文件复制到那个
+   “Warcraft III” 文件夹里。请复制文件本身，不要用替身/软链接：
+
+       WAR3.MPQ          （有的版本写作 War3.mpq，大小写不限）
+       War3x.mpq
+       War3xlocal.mpq
+       War3Patch.mpq
+
+   只放这 4 个即可。不要一起拷入 Patch127.mpq、patch.mpq、zhCN.mpq
+   或 Movies 文件夹里的动画 MPQ，它们会覆盖字体和路径导致报错。
+5. 重新打开 W3AndroidEngine.app：程序自动识别这 4 个 MPQ，
+   全屏直接进入简体中文主菜单，无需任何设置或按钮。
+
+没有游戏数据时会停在数据页面，也可以在界面里手动选择 MPQ 所在文件夹。
+界面默认为简体中文，可在“选项”里切换语言。
 
 系统要求：Apple Silicon（M1/M2/M3…）Mac，macOS 11 或更高。无需安装 Java。
 NOTE
