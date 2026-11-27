@@ -1,320 +1,92 @@
-![Warsmash Reforged](docs/images/banner.png)
+# W3 Engine for Apple Silicon
+**Warcraft III macOS Native Engine Port**
 
-> [!NOTE]
-> **This repository is a macOS ARM64 (Apple Silicon) port based on
-> [nikoltu/W3AndroidEngine](https://github.com/nikoltu/W3AndroidEngine).** The upstream project and its author
-> nikoltu are the origin of this codebase; the native macOS build, LWJGL3 backend, GLSL compatibility layer and
-> Windows-style input fixes here are a derivative work of that project. See [Credits](#credits) and
-> [Licence and legal notice](#licence-and-legal-notice). The game data is still supplied by you from your own copy
-> of W3; nothing from the game is distributed here.
+**当前版本：v0.0.1（早期预览版）**
 
-<p align="center">
-  <b>W3 on Windows, Apple Silicon macOS and Android phones and tablets: an engine and a launcher that play from your own copy of the game.</b>
-</p>
+让经典《魔兽争霸 III》在 Apple Silicon Mac 上原生运行。
 
-<p align="center">
-  <img alt="Platform: Windows, macOS ARM64 and Android" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20ARM64%20%7C%20Android%208.0%2B-3DDC84?logo=apple&logoColor=white">
-  <img alt="Version 0.5.67-hotfix1" src="https://img.shields.io/badge/version-0.5.67--hotfix1-blue">
-  <img alt="Licence: AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-orange">
-  <img alt="Engine: Warsmash" src="https://img.shields.io/badge/engine-Warsmash-8a2be2">
-  <img alt="Languages: Java 17, JASS2, GLSL" src="https://img.shields.io/badge/code-Java%2017%20%7C%20JASS2%20%7C%20GLSL-lightgrey">
-  <img alt="Game data: not included" src="https://img.shields.io/badge/game%20data-not%20included-critical">
-</p>
+本项目基于开源项目 [nikoltu/W3AndroidEngine](https://github.com/nikoltu/W3AndroidEngine) 进行二次开发，针对 macOS 和 Apple Silicon 进行了平台适配、图形后端迁移及桌面交互优化。
 
-> [!IMPORTANT]
-> **This project contains no game content.** The Android APK and the Windows build hold the engine and the launcher only.
-> Models, textures, sound, music, maps, campaigns, movies and texts are read at run time from **your own, legally
-> owned copy of W3**, whose folder you choose when the app starts for the first time.
-> No game data is distributed here and none may be requested here.
->
-> This project is not affiliated with or endorsed by Blizzard Entertainment.
+## 项目特点
+- Apple Silicon ARM64 原生运行，无需 Wine 或 Rosetta 2。
+- 基于 LWJGL3 的 macOS 桌面运行环境。
+- 支持经典 Warcraft III MPQ 游戏资源加载。
+- 针对鼠标、键盘等桌面交互进行了适配。
+- 支持现代 macOS 窗口及显示环境。
 
-## Contents
+## 当前状态
+这是一个持续开发中的早期版本。
 
-- [What it is](#what-it-is)
-- [Screenshots](#screenshots)
-- [Feature status](#feature-status)
-- [Requirements](#requirements)
-- [Installing and supplying the game files](#installing-and-supplying-the-game-files)
-- [How it fits together](#how-it-fits-together)
-- [Building](#building)
-- [Tests](#tests)
-- [Project layout](#project-layout)
-- [Status and roadmap](#status-and-roadmap)
-- [Credits](#credits)
-- [Licence and legal notice](#licence-and-legal-notice)
+已验证：
+- Apple Silicon 原生启动。
+- 主菜单正常显示。
+- 简体中文界面正常运行。
+- 指定 MPQ 资源组合能够正常识别。
+- 普通地图能够加载。
+- 部分触屏交互问题已针对桌面环境修复。
 
-## What it is
+尚未保证：
+- 所有版本的游戏资源兼容性。
+- 所有地图及触发器正常运行。
+- 完整联机功能。
+- 全部游戏逻辑和特殊地图兼容性。
 
-Warsmash Reforged is a continuation of Retera's [Warsmash](https://github.com/Retera/WarsmashModEngine) engine for Windows
-and Android. It has two parts:
+## 安装与使用
+1. 将 `W3AndroidEngine.app` 拖入「应用程序」文件夹。
+2. 首次运行时，如果 macOS 提示无法验证开发者，可以通过右键菜单选择「打开」。
+3. 首次启动会自动创建游戏数据目录：
+`~/Library/Application Support/W3AndroidEngine/`
+4. 将自己合法拥有的 Warcraft III 游戏资源放入其中的 `Warcraft III` 文件夹。
+5. 重新启动程序，等待引擎识别游戏资源。
 
-- **The engine** — a Java 17 / [libGDX](https://libgdx.com/) engine that reads the game's own data (CASC install or
-  extracted files), runs the game simulation and the map scripts in its own JASS2 interpreter, and draws the game
-  with OpenGL ES shaders. This fork adds touch and S Pen controls, the campaign flow, save and load, cinematics,
-  graphics sets (Classic, HD, Reforged), determinism work for replays, and the memory and speed work needed on phones.
-- **The launcher** — the front end that replaces the engine's own menus: game data check, player profiles,
-  campaign and mission lists, Custom Game, Load Game, Options, Help and the result page after every campaign
-  mission. It is built from your game data in either the Classic or the Reforged look, and the same launcher
-  runs on Android (native views) and on Windows.
+### 已验证的经典版资源组合
+当前测试使用以下四个 MPQ 文件：
+- `WAR3.MPQ`
+- `War3x.mpq`
+- `War3xlocal.mpq`
+- `War3Patch.mpq`
 
-The aim is to play W3 on phones and tablets with classic graphics at a steady 30 FPS on weaker devices and up to
-120 FPS on faster ones, with game rules as close to the original as measurements allow.
+不同游戏版本可能需要不同的资源组合，其他版本尚需进一步测试。请复制文件本身，不要使用替身或软链接。程序只读取该目录，不会扫描下载目录或其他位置。
 
-## Screenshots
+## 系统要求
+- Apple Silicon Mac
+- macOS 11 或更高版本（以实际测试的构建环境为准）
+- 无需单独安装 Java
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/images/screenshots/launcher-reforged.jpg" alt="Launcher — Reforged look"><br><sub>Launcher — Reforged look</sub></td>
-    <td width="50%"><img src="docs/images/screenshots/launcher-classic.jpg" alt="Launcher — Classic look"><br><sub>Launcher — Classic look</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/screenshots/campaign-human01-briefing.jpg" alt="Human campaign, Chapter One: loading screen"><br><sub>Human campaign, Chapter One: loading screen</sub></td>
-    <td width="50%"><img src="docs/images/screenshots/campaign-human01-game.jpg" alt="Human campaign, Chapter One: in game"><br><sub>Human campaign, Chapter One: in game</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/screenshots/custom-game-loading.jpg" alt="Custom game: loading screen"><br><sub>Custom game: loading screen</sub></td>
-    <td width="50%"><img src="docs/images/screenshots/custom-game.jpg" alt="Custom game: Human base at the start"><br><sub>Custom game: Human base at the start</sub></td>
-  </tr>
-</table>
+## 版权与免责声明
+本项目是独立的社区开发项目，与 Blizzard Entertainment 没有任何隶属、授权、赞助或官方合作关系。
 
-<p align="center"><sub>The engine on Windows with the user's own game data; game art © Blizzard Entertainment.</sub></p>
+本项目不包含、不提供，也不分发任何 Warcraft III 专有游戏资源，包括但不限于地图、模型、贴图、音效、音乐及 MPQ 文件。
 
-## Feature status
+用户需要自行提供其合法拥有的游戏资源，并遵守相关法律及软件许可协议。
 
-Legend: **Working** — used in the regular test runs or played on real devices ·
-**In progress** — partly built, not finished or not fully verified · **Planned** — decided, not built · **Not planned** — will never be implemented.
+Warcraft III 及其相关商标归 Blizzard Entertainment 所有。
 
-| Area | Feature | Status | Notes |
-|---|---|---|---|
-| Game data | Game data folder screen and check on first start | Working | CASC install or extracted files; 1.31 and newer, including Reforged |
-| Game data | Import ZIP of prepared data | Working | Classic data, graphics sets and language packs, into the game data folder in use |
-| Launcher | Home, player profiles, Options, Help | Working | Classic and Reforged look; on Android profiles, progress and saves can be kept after uninstall |
-| Launcher | Campaign and mission lists | Working | Reign of Chaos and The Frozen Throne, grouped by game; campaign version and difficulty |
-| Launcher | Custom Game, Load Game | Working | Save filter on Load Game |
-| Launcher | Result page after every campaign mission, Continue to the next or Restart after a defeat | Working | Scores, hero, time and difficulty; both looks |
-| Launcher | Windows launcher | Working | Same pages and recorded scenes as on Android |
-| Launcher | View Replay | Working | Games are recorded automatically; playback on Android and Windows with any graphics set |
-| Launcher | Bug reports | Working | Capture a Bug marks the moment in the game; Report a Bug packs replay, logs and settings into one ZIP you share yourself |
-| Game | Campaigns: cinematics, missions, victory and defeat, carry-over to the next mission | Working | Every Reign of Chaos and The Frozen Throne mission can be completed; tweaking required |
-| Game | Forsaken Kingdom campaigns | Planned | Listed as coming soon; needs Reforged 3.0 data |
-| Game | Custom games against computer players | Working | Score screen at the end; full melee AI (expanding, buying items, attack waves) is planned |
-| Game | Popular custom maps (DotA, Pudge Wars, Bleach, Naruto arenas) | Working | Fixed-settings lobbies let the host close slots or add computer players; some heavy maps are still slow on phones |
-| Game | Custom maps with Lua scripts (Reforged-era maps) | In progress | Some heavy Lua maps still have script errors or run slowly |
-| Game | Save and load, also from the main menu | Working | |
-| Game | Cinematics: campaign intro, opening and ending movies | Working | Windows x64 and Android |
-| Graphics | Classic, HD and Reforged graphics sets | Working | Custom games use the chosen set; campaigns follow the campaign version; model-shaped shadows in HD |
-| Controls | Full touch control; S Pen | Working | |
-| Rules | Unit behaviour, combat, spells, abilities and timings | In progress | Measured against the original and calibrated step by step |
-| Simulation | Determinism and replays | In progress | |
-| Performance | Frame rate on phones and tablets | In progress | |
-| Multiplayer | LAN | Working | Up to 12 players, observers and referees, map transfer, rejoin and host migration; Classic and Reforged players and all graphics sets in one game |
-| Multiplayer | Online multiplayer | Not planned | Will never be implemented |
+本项目基于 W3AndroidEngine 二次开发，遵循 GNU AGPL-3.0 许可证。请参阅仓库中的 LICENSE 文件及相关第三方依赖许可证。
 
-## Requirements
+## 开源协议
+GNU AGPL-3.0
 
-**To play**
+## 项目目标
+本项目致力于为 Apple Silicon Mac 提供一个独立、开放、可持续维护的 Warcraft III 桌面运行环境。
 
-- An Android phone or tablet with Android 8.0 (API 26) or later and OpenGL ES 3.0 (`arm64-v8a`, `armeabi-v7a` or `x86_64`).
-  Development devices are a Samsung Galaxy Tab S8 Ultra, a Galaxy S20+ and a Galaxy S23 Ultra.
-- Or a Windows PC with Java 17 (movies need Windows x64).
-- Your own copy of W3, version 1.31 or newer (including Reforged): an installed game folder (CASC) or files
-  extracted from it, for example with the [Reforged Extractor toolkit](https://github.com/nikoltu/W3-Android-prep-tool).
-  Tested with 1.31.1, 1.32.10 (extracted files) and 3.0.1. Older releases that ship MPQ archives (1.29 and earlier)
-  are not supported.
+欢迎开发者和玩家参与测试、反馈问题及贡献代码。
 
-**To build**
+## 从源码构建与打包
 
-- JDK 17.
-- Android SDK with platform 36 for the Android build.
-- Gradle comes with the wrapper (`gradlew`).
-
-## Installing and supplying the game files
-
-### Android
-
-1. Build and install the app (see [Building](#building)), or install an APK from the [Releases](../../releases)
-   page when one is attached.
-2. Copy the game data to the device: an installed game folder (CASC) or extracted files. The
-   [Reforged Extractor toolkit](https://github.com/nikoltu/W3-Android-prep-tool) prepares the data from your own
-   copy for this engine. Files copied into the app's own folder
-   (`Android/data/com.etheller.warsmash.android/files/data`) are found by themselves.
-3. On first start, choose that folder in the **Game data folder** screen with **Choose folder** and tap
-   **Continue**. A folder outside the app's own folder needs the **All files access** permission, which the
-   screen asks for.
-4. Later starts go straight to the launcher. To pick another folder, hold the app icon and choose **Game data**.
-
-The app only reads the game folder. Profiles, saves and settings are kept in the app's own storage.
-
-### Windows
-
-Without a map argument the program opens on its launcher, where you choose the game data folder. To start the
-engine directly instead:
-
-1. Copy `core/assets/warsmash.ini` to `core/assets/warsmash.local.ini`.
-2. Point `[DataSources]` at your game install:
-
-   ```ini
-   [DataSources]
-   Count=3
-   Type00=CASC
-   Path00="C:\Path\To\Game"
-   Prefixes00=war3.w3mod,war3.w3mod\_deprecated.w3mod,war3.w3mod\_locales\enus.w3mod
-   Type01=Folder
-   Path01="..\..\resources"
-   Type02=Folder
-   Path02="."
-   ```
-
-3. Run:
-
-   ```bash
-   ./gradlew desktop:runGame -Pargs="-window -ini warsmash.local.ini"
-   ```
-
-## How it fits together
-
-```mermaid
-flowchart LR
-    GF[("Player's game data<br/>CASC install or extracted files")]
-    subgraph App["Android APK or Windows build — no game content"]
-        L["Launcher<br/>profiles · campaigns · custom game · load · options"]
-        E["Engine (core)<br/>simulation · JASS2 interpreter · renderer"]
-        DS["Data sources<br/>CASC · folders · ZIP"]
-    end
-
-    L -- "launch request" --> E
-    E -- "game result" --> L
-    GF --> DS --> E
-    DS -. "skins, fonts, icons, scenes" .-> L
-```
-
-- Every game start goes through one **launch request** (map or mission, players, difficulty, graphics set);
-  every game end leaves one **game result**, from which the launcher shows the result page and starts the next
-  mission. A campaign's game cache is carried from mission to mission.
-- The engine reads the game data directly through layered data sources. Nothing derived from the retail files is
-  packaged; the launcher builds its skins, fonts and buttons on the device from the player's files.
-- The simulation is kept separate from rendering and input, which is the basis for save games, replays and LAN games.
-
-## Building
-
-| Path | State |
-|---|---|
-| Windows host, JDK 17, debug APK and Windows build | Tested — this is how every development build is made |
-| Release APK (minified) | Tested — `android:assembleRelease`, then signed with your own key (`zipalign` + `apksigner`) |
-| macOS ARM64 (Apple Silicon) host, JDK 17 | Tested — native desktop build, no emulator/Wine/VM; see below |
-| Linux host | Not tested |
-
-**Android:**
-
-```bash
-./gradlew android:assembleDebug
-./gradlew android:installDebug
-```
-
-The libGDX native libraries for each ABI are unpacked into `android/libs` by the build.
-
-**Windows:**
-
-```bash
-./gradlew desktop:classes
-./gradlew desktop:runGame -Pargs="-window -ini warsmash.local.ini"
-```
-
-**macOS ARM64 (Apple Silicon):** requires an arm64 JDK 17 (for example Amazon Corretto 17). The desktop frontend
-uses the LWJGL3 backend with `natives-macos-arm64`; the build skips the Android module. The macOS native libraries
-are loaded on a separate GLFW thread because the launcher's folder picker uses AWT/Swing.
+需要 arm64 的 JDK 17（例如 Amazon Corretto 17）：
 
 ```bash
 export JAVA_HOME=/path/to/arm64-jdk-17
-./gradlew --no-daemon -PskipAndroid desktop:classes core:test
-./gradlew --no-daemon -PskipAndroid '-Pargs=-ini warsmash.user.ini -window' desktop:runGame
+./gradlew --no-daemon -PskipAndroid desktop:dist core:test
+scripts/package-macos.sh
 ```
 
-Point `warsmash.user.ini` at your own legally owned W3 Classic data sources (MPQ files). The desktop native build
-runs the same Windows-style mouse-and-keyboard controls; the Android touch layer is not installed on this platform.
-The engine remains fully buildable for Android as well.
+`scripts/package-macos.sh` 会用 `jlink` 生成内置 arm64 运行时的自包含 `.app`，并产出 DMG。Java 17 引擎单元测试约 1245 项。Android 与 Windows 构建仍保持可用，本移植不改动其运行方式。
 
-## Tests
+## 上游署名与许可详情
 
-Engine unit tests ([JUnit](https://junit.org/)) run on the host:
-
-```bash
-./gradlew core:test
-```
-
-1245 tests at the time of writing (2 skipped): determinism (simulation checksums, `StrictMath`, handle allocation,
-static state), replays, saved games, path finding, player commands and selection, timers, sound timing, data sources
-and the launcher's campaign and result logic.
-
-Game rules are also checked against measurements of the original game, and the Android builds are checked on real
-devices before every version; those tools are not part of this repository.
-
-## Project layout
-
-```
-core/                   engine: simulation, JASS2 interpreter, rendering, launcher logic shared by both platforms
-  src/com/etheller/warsmash/launcher/    launch request, game result, campaigns, skins, profiles
-  src/com/etheller/warsmash/viewer5/     model and terrain rendering, game simulation
-  assets/               engine settings, shaders, icons
-  test/                 unit tests
-android/                Android app: launcher pages, data folder screen, engine activity
-desktop/                Windows launcher and engine start (LWJGL)
-shared/                 networking protocol shared by client and server
-server/                 game server (inherited from Warsmash)
-jassparser/             JASS2 grammar (ANTLR)
-fdfparser/              FDF interface definition grammar (ANTLR)
-resources/              engine-side scripts and interface files
-jars/                   bundled libraries
-docs/images/            images used in this file
-```
-
-## Status and roadmap
-
-Current version: **v0.5.67-hotfix1**
-
-- **Custom games:** work end-to-end.
-- **Campaigns:** Reign of Chaos and The Frozen Throne can be completed to the end. Tweaking required.
-- **Controls:** full touch screen control, with S Pen support.
-- **Launcher:** built from your own game data, with Campaign, Custom Game, Load Game, Options and Help; the same
-  launcher on Android and Windows.
-- **Cinematics:** campaign intro, opening and ending movies play from the game data (Windows x64 and Android).
-- **Save and load**, also from the main menu.
-- **LAN games:** hosting and joining over the local network between phones, tablets and PCs; players that drop out
-  rejoin the running game, and the game moves to another host if the host leaves.
-
-Next: performance on phones, controls and graphics, importing your own maps, then full melee AI for all four races
-and calibration of the remaining rules.
-
-Known issues: Forsaken Kingdom campaigns cannot be played yet; movies on Windows need the x64 build of Java.
-
-## Credits
-
-- **[nikoltu](https://github.com/nikoltu)** for [W3AndroidEngine](https://github.com/nikoltu/W3AndroidEngine), the
-  upstream repository on which this macOS ARM64 port is based. The Apple Silicon desktop backend and native input
-  fixes in this repository are a derivative work of that project; this repository is **not** an original project.
-  The resource extraction tool upstream is
-  [nikoltu/W3AndroidEngine_Extractor_toolkit](https://github.com/nikoltu/W3AndroidEngine_Extractor_toolkit).
-- **[Retera](https://github.com/Retera)** for [Warsmash](https://github.com/Retera/WarsmashModEngine), the engine this
-  repository continues, and everyone who contributed to it.
-- **[libGDX](https://libgdx.com/)** with `gdx-freetype`, **LWJGL 2**, **ANTLR 4**, **Gson**, **Guava**,
-  **Apache Commons Compress and IO**, and **FFmpeg** (JavaCPP) for movies on Windows, each under its own licence.
-- **[Lua](https://www.lua.org/) 5.3.6** (MIT, PUC-Rio), **[Eris](https://github.com/fnuecke/eris)** (MIT, Florian Nücke) and
-  the math routines of **[musl](https://musl.libc.org/)** (MIT) run the Lua scripts of custom maps.
-
-## Licence and legal notice
-
-The engine and the launcher are free software under the **GNU Affero General Public License, version 3**, same as
-upstream; see [`LICENSE`](LICENSE). Third-party components keep their own licences.
-
-This repository is a port of [nikoltu/W3AndroidEngine](https://github.com/nikoltu/W3AndroidEngine). The upstream
-copyright and licence notices are retained unchanged; the macOS ARM64 port is distributed under the same AGPL-3.0
-terms, and no ownership of the upstream work is claimed here.
-
-W3, its models, textures, sound, music, maps, campaigns, movies and texts are the property of Blizzard
-Entertainment, Inc. They are **not** part of this repository or of any package built from it, and are not covered
-by the licence above. To use this engine you must own the game and supply its files yourself. Do not ask for, post
-or link game data in this project's issues or discussions.
-
-This is an independent, non-commercial project. It is not affiliated with, endorsed by or sponsored by Blizzard
-Entertainment. Blizzard Entertainment is a trademark or registered trademark of Blizzard Entertainment, Inc.
+- **[nikoltu](https://github.com/nikoltu)** 的 [W3AndroidEngine](https://github.com/nikoltu/W3AndroidEngine) 是本项目的基础，原作者 nikoltu 与上游仓库是这些代码的来源。Apple Silicon 原生桌面构建、LWJGL3 后端、GLSL 兼容层和 Windows 风格输入修复均是在其基础上的**衍生作品，本项目并非原创项目**。相关资源提取工具上游为 [nikoltu/W3AndroidEngine_Extractor_toolkit](https://github.com/nikoltu/W3AndroidEngine_Extractor_toolkit)。
+- 引擎本身延续 [Retera](https://github.com/Retera) 的 [Warsmash](https://github.com/Retera/WarsmashModEngine) 及其贡献者的工作。
+- 第三方组件：[libGDX](https://libgdx.com/)（含 `gdx-freetype`）、**LWJGL**、**ANTLR 4**、**Gson**、**Guava**、**Apache Commons Compress / IO**、**FFmpeg**（JavaCPP）、**Lua 5.3.6 / Eris / musl** 数学例程，各自遵循其原有许可证。
+- 本项目与上游同样采用 **GNU AGPL-3.0**（见 [`LICENSE`](LICENSE)）；上游版权与许可声明原样保留，不对上游工作主张所有权。游戏资源不属于本仓库、也不属于任何构建产物，请勿在 Issues / Discussions 中索取或发布游戏数据。

@@ -131,7 +131,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleName</key><string>W3AndroidEngine Apple Silicon</string>
   <key>CFBundleDisplayName</key><string>W3 Engine</string>
   <key>CFBundleIdentifier</key><string>com.w3androidengine.applesilicon</string>
-  <key>CFBundleVersion</key><string>1.0</string>
+  <key>CFBundleVersion</key><string>0.0.1</string>
+  <key>CFBundleShortVersionString</key><string>0.0.1</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleExecutable</key><string>launch</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
